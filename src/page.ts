@@ -13,8 +13,8 @@ function safe(value: string) {
 
 function chart() {
   const values = observations.candles;
-  const x = (index: number) => 48 + index * 24;
-  const y = (price: string) => 171 - (Number(price) - 70.5) * 250;
+  const x = (index: number) => 42 + index * 22;
+  const y = (price: string) => 178 - (Number(price) - 70.5) * 250;
   const render = values.map((candle, index) => {
     const top = Math.min(y(candle.open), y(candle.close));
     const height = Math.max(2, Math.abs(y(candle.open) - y(candle.close)));
@@ -23,11 +23,11 @@ function chart() {
   return `<svg class="chart" viewBox="0 0 555 208" role="img" aria-labelledby="chart-title chart-desc">
     <title id="chart-title">Binance SOL/USDT one-minute candles before noon ET</title>
     <desc id="chart-desc">The final five minutes rose from 70.84 to 70.91. The highlighted candle closed at 70.91, below the 75 strike.</desc>
-    <path class="grid" d="M28 53H530M28 103H530M28 153H530"/>
-    <rect class="window" x="492" y="28" width="24" height="148" rx="4"/>
+    <path class="grid" d="M28 53H475M28 103H475M28 153H475"/>
+    <rect class="window" x="448" y="28" width="24" height="148" rx="4"/>
     ${render}
-    <path class="marker" d="M504 22V176"/>
-    <text x="28" y="199">11:40 ET</text><text x="524" y="199" text-anchor="end">12:00 ET</text>
+    <path class="marker" d="M460 22V176"/>
+    <text x="548" y="57" text-anchor="end">71.00</text><text x="548" y="107" text-anchor="end">70.80</text><text x="548" y="157" text-anchor="end">70.60</text><text x="28" y="199">11:40 ET</text><text x="524" y="199" text-anchor="end">12:00 ET</text>
   </svg>`;
 }
 
@@ -56,10 +56,11 @@ ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <section id="case" class="case" aria-labelledby="case-title">
 <div class="section-head"><div><p class="recorded">Recorded market <span>Nov 30, 2026</span></p><h${replay ? '1' : '2'} id="case-title">Solana above $75?</h${replay ? '1' : '2'}></div><p class="provider">Jupiter Prediction<br><span>Polymarket · ${settled.marketId}</span></p></div>
 <div class="comparison">
-<figure class="tape"><figcaption>What the chart showed <strong>+$0.07</strong></figcaption>${chart()}<p>Five minutes before noon, SOL rose from $70.84 to $70.91.</p><button id="highlight" type="button" aria-pressed="false" hidden>Highlight the final minute</button></figure>
-<div class="reading"><h3>What the contract measured</h3><p class="formula"><span>$70.91</span> <b aria-label="is less than">&lt;</b> <span>$75</span></p><p>The Binance SOL/USDT close for the minute ending at noon ET. YES pays only above $75.</p>
+
+<div class="reading"><h${replay ? '2' : '3'} class="comparison-heading">What the contract measured</h${replay ? '2' : '3'}><p class="formula"><span>$70.91</span> <b aria-label="is less than">&lt;</b> <span>$75</span></p><p>The Binance SOL/USDT close for the minute ending at noon ET. YES pays only above $75.</p>
 <dl class="results"><div><dt>Jupiter-reported result</dt><dd>${report}</dd></div><div><dt>RuleLock calculation</dt><dd>${independent}</dd></div></dl>
 <p class="result-note">${result.state === 'match' ? 'Results agree' : result.state === 'mismatch' ? 'Results disagree. Review the evidence.' : 'Settlement evidence unavailable'}</p></div>
+<figure class="tape"><figcaption>What the chart showed <strong>+$0.07</strong></figcaption>${chart()}<p>Five minutes before noon, SOL rose from $70.84 to $70.91.</p><button id="highlight" type="button" aria-pressed="false" hidden>Highlight the final minute</button></figure>
 </div>
 <div class="details"><dl class="facts"><div><dt>Settlement source</dt><dd>Binance SOL/USDT · 1m close</dd></div><div><dt>Decisive minute</dt><dd>11:59–12:00 ET / 16:59–17:00 UTC</dd></div><div><dt>Equality</dt><dd>$75.00 pays NO</dd></div></dl>
 <details><summary>Original rules and evidence</summary><blockquote>${safe(settled.rulesPrimary)}</blockquote><p>The market specifies source precision and a single candle close. The published text gives no separate void or missing-data procedure.</p><div class="link-row"><a href="${settled.api}">Jupiter market record</a><a href="${settled.original}">Original Polymarket event</a><a href="${safe(observations.url)}">Binance observations</a></div></details></div>

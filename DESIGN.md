@@ -4,7 +4,7 @@ An editorial lead gives way to an evidence sheet. Ink navy frames the introducti
 
 The selected symbol is a pair of opposing square brackets around a vertical close marker. A split candle silhouette was too similar to a generic finance app, and a bare greater-than sign implied an operator without a source or window. The bracket mark stays readable at favicon size.
 
-Desktop places the chart and settlement reading side by side. At tablet and phone widths, sections stack in reading order. Recorded evidence appears on first load. The live section has checking, available, stale, unsupported and unavailable states. Motion emphasizes the final minute when the reader requests it, with a static highlight when reduced motion is enabled.
+Desktop places the chart and settlement reading side by side. At tablet and phone widths, the payout reading comes before the chart. Recorded evidence appears on first load. The live section has checking, available, stale, unsupported and unavailable states. Motion emphasizes the final minute when the reader requests it, with a static highlight when reduced motion is enabled.
 
 - [Mark Core](https://www.framer.com/marketplace/templates/mark-core/) informed aligned editorial typography and whitespace.
 - [Index](https://www.framer.com/marketplace/templates/index/) informed recessive navigation that leaves the center to the evidence.

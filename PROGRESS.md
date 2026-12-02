@@ -16,3 +16,10 @@
 ## Phase 3 · Working flows
 
 `npm run build` and `PORT=3040 npm start` serve the historical replay and the live API. A fresh local production GET to `/api/live` returned `POLY-7425176` with the exact rule and Jupiter's Dec 5 event URL. The Jupiter event identifies the date and family, with the $75 strike selected manually at the venue. RuleLock exposes no quote or order submission.
+
+## Phase 4 · Production verification
+
+- `npm run typecheck && npm test && npm run build` passed with 6 named tests. Production smoke with `REQUIRE_LIVE=1 REQUIRE_VENUE=1` passed in fresh Chromium at [the public deployment](https://rulelock-six.vercel.app). It opened `POLY-1473865`, expanded **More Markets**, and located the $75 strike `POLY-7425176`. No order controls were used. Earlier capture attempts encountered venue hydration and the final retry confirmed the strike.
+- Inspected [desktop](qa/desktop.png), [tablet](qa/tablet.png), [mobile](qa/mobile.png), [live rule](qa/live.png), and [venue](qa/venue.png) captures. Keyboard link, replay toggle, original rules disclosure, reduced motion, expired response and 429 recovery passed. The replay is server-rendered and is independent of Jupiter availability.
+- Hallmark lint ended with zero failures, reflexes or warnings. Its render tier could not locate Puppeteer; Chromium screenshots provided the separate visual check. Impeccable browser and design reviews led to earlier payout placement on narrow screens, larger chart labels, corrected replay heading levels, a separate skip-link position and better wrapping. The warm paper palette was retained as an explicit identity choice.
+- Deployed to the authenticated Vercel account using `vercel deploy --prod`. Deployment ID `dpl_DAWmd56hhxHyZErHkotmfpxaQ4ri`. Local browser tooling reused cached Chromium. No Jupiter credential was needed for verification.

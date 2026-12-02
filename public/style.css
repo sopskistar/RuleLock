@@ -118,3 +118,21 @@ footer { padding-block: 1.7rem; border-top: 1px solid var(--line); }
   .chart g { transition: none; }
   .highlighted .window { animation: none; }
 }
+h1,h2 { text-wrap: balance; }
+.button:active { transform: translateY(1px); }
+.skip:focus { top: 4px; left: 4px; }
+@media (min-width: 561px) and (max-width: 840px) {
+  .hero { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2rem; }
+}
+.comparison { grid-template-areas: "chart reading"; }
+.tape { grid-area: chart; }
+.reading { grid-area: reading; }
+.skip:focus { top: 76px; }
+@media (max-width: 840px) {
+  .comparison { grid-template-areas: "reading" "chart"; }
+}
+.comparison-heading { font-size: 1.38rem; }
+.lead,.handoff p { text-wrap: pretty; }
+@media (max-width: 560px) {
+  .chart text { font-size: 19px; }
+}

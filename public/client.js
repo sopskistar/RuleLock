@@ -66,7 +66,7 @@ async function checkLive() {
     get('live-cutoff').textContent = 'Binance SOL/USDT, 1m close ending ' + time + ' ET';
     get('live-rules').textContent = market.rules;
     get('live-source').href = market.source;
-    selection.textContent = 'Select the $' + market.strike + ' strike in Jupiter.';
+    selection.textContent = 'In Jupiter, select the $' + market.strike + ' strike. Expand More Markets if needed.';
     link.href = market.venue;
     live.hidden = selection.hidden = link.hidden = false;
     timer = setTimeout(expire, expiry - Date.now());

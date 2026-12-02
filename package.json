@@ -9,7 +9,7 @@
     "start": "node --env-file-if-exists=.env dist/src/server.js",
     "build": "tsc && cp -r public dist/",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test --test-isolation=none tests/*.test.ts",
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
