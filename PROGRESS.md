@@ -8,3 +8,7 @@
 - Jupiter returned HTTP 200 and a matching event title for the Dec 7 trade destination. The $75 contract is one strike in that event. No wallet or order action was used.
 - Reuters' original URL was inaccessible to the web reader. [Reuters syndication](https://hk.news.yahoo.com/kalshi-sued-over-ouster-iran-181642531.html) confirmed the allegations and Kalshi's response. [Phantom](https://help.phantom.com/articles/trade-predictions-in-phantom-47187740851731) documents green candles and TWAP in its World integration.
 - [Official event](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) confirms Dec 8 and judges on user and problem, end-to-end demo, reason to use Solana and execution quality. [Submit](https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit) requires authentication. The public brief states no video cap and does not confirm the registered brief's 4 p.m. ET time. Target Dec 7 using the registered deadline supplied by the user. Both requested Colosseum winner pages were opened for reference.
+
+## Phase 2 · Identity and design
+
+[Design decisions](DESIGN.md) document the reference review, original mark, palette, responsive hierarchy and data states. Brand exports live in `public/brand`. The existing name and product sentence are preserved.
