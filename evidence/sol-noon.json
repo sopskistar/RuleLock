@@ -1,0 +1,217 @@
+{
+  "settled": {
+    "capturedAt": "2026-12-02T03:12:49.800Z",
+    "eventId": "POLY-1448503",
+    "marketId": "POLY-7288637",
+    "title": "75",
+    "provider": "polymarket",
+    "status": "closed",
+    "result": "no",
+    "marketResultPubkey": null,
+    "rulesPrimary": "This market will resolve to \"Yes\" if the Binance 1 minute candle for SOL/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the SOL/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/SOL_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance SOL/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+    "rulesSecondary": "",
+    "closeTime": 1796058000,
+    "pricing": {
+      "buyYesPriceUsd": 0,
+      "sellYesPriceUsd": 0,
+      "sellNoPriceUsd": 0,
+      "buyNoPriceUsd": 0,
+      "volume": 915
+    },
+    "conditionId": "0x2478435b89fefdd4aa4abc072f6e84b11bb3e9fb274eedf52e7a9be8c0d959b2",
+    "api": "https://api.jup.ag/prediction/v1/events/POLY-1448503/markets/POLY-7288637",
+    "venue": "https://jup.ag/prediction/POLY-1448503",
+    "original": "https://polymarket.com/event/solana-above-on-november-30-2026"
+  },
+  "open": {
+    "capturedAt": "2026-12-02T03:13:28.068Z",
+    "eventId": "POLY-1484736",
+    "marketId": "POLY-7477785",
+    "title": "75",
+    "provider": "polymarket",
+    "status": "open",
+    "result": null,
+    "marketResultPubkey": null,
+    "rulesPrimary": "This market will resolve to \"Yes\" if the Binance 1 minute candle for SOL/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the SOL/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/SOL_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance SOL/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+    "rulesSecondary": "",
+    "closeTime": 1796662800,
+    "pricing": {
+      "buyYesPriceUsd": 320000,
+      "sellYesPriceUsd": 280000,
+      "sellNoPriceUsd": 680000,
+      "buyNoPriceUsd": 720000,
+      "volume": 0
+    },
+    "conditionId": "0x122f9c204ba122159fd8fc8bf63ccff4ce2836a67bef96bd4a53c2b3eff00094",
+    "api": "https://api.jup.ag/prediction/v1/events/POLY-1484736/markets/POLY-7477785",
+    "venue": "https://jup.ag/prediction/POLY-1484736",
+    "original": "https://polymarket.com/event/solana-above-on-december-7-2026"
+  },
+  "observations": {
+    "capturedAt": "2026-12-02T02:56:50.463Z",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&endTime=1796057999999&limit=20",
+    "pair": "SOL/USDT",
+    "candles": [
+      {
+        "openTime": 1796056800000,
+        "open": "70.72000000",
+        "high": "70.82000000",
+        "low": "70.71000000",
+        "close": "70.81000000",
+        "closeTime": 1796056859999
+      },
+      {
+        "openTime": 1796056860000,
+        "open": "70.81000000",
+        "high": "70.83000000",
+        "low": "70.75000000",
+        "close": "70.75000000",
+        "closeTime": 1796056919999
+      },
+      {
+        "openTime": 1796056920000,
+        "open": "70.75000000",
+        "high": "70.81000000",
+        "low": "70.75000000",
+        "close": "70.78000000",
+        "closeTime": 1796056979999
+      },
+      {
+        "openTime": 1796056980000,
+        "open": "70.78000000",
+        "high": "70.79000000",
+        "low": "70.67000000",
+        "close": "70.67000000",
+        "closeTime": 1796057039999
+      },
+      {
+        "openTime": 1796057040000,
+        "open": "70.67000000",
+        "high": "70.68000000",
+        "low": "70.58000000",
+        "close": "70.62000000",
+        "closeTime": 1796057099999
+      },
+      {
+        "openTime": 1796057100000,
+        "open": "70.63000000",
+        "high": "70.67000000",
+        "low": "70.63000000",
+        "close": "70.66000000",
+        "closeTime": 1796057159999
+      },
+      {
+        "openTime": 1796057160000,
+        "open": "70.66000000",
+        "high": "70.69000000",
+        "low": "70.64000000",
+        "close": "70.66000000",
+        "closeTime": 1796057219999
+      },
+      {
+        "openTime": 1796057220000,
+        "open": "70.65000000",
+        "high": "70.71000000",
+        "low": "70.60000000",
+        "close": "70.70000000",
+        "closeTime": 1796057279999
+      },
+      {
+        "openTime": 1796057280000,
+        "open": "70.70000000",
+        "high": "70.73000000",
+        "low": "70.67000000",
+        "close": "70.67000000",
+        "closeTime": 1796057339999
+      },
+      {
+        "openTime": 1796057340000,
+        "open": "70.66000000",
+        "high": "70.67000000",
+        "low": "70.62000000",
+        "close": "70.62000000",
+        "closeTime": 1796057399999
+      },
+      {
+        "openTime": 1796057400000,
+        "open": "70.61000000",
+        "high": "70.69000000",
+        "low": "70.61000000",
+        "close": "70.67000000",
+        "closeTime": 1796057459999
+      },
+      {
+        "openTime": 1796057460000,
+        "open": "70.66000000",
+        "high": "70.73000000",
+        "low": "70.65000000",
+        "close": "70.72000000",
+        "closeTime": 1796057519999
+      },
+      {
+        "openTime": 1796057520000,
+        "open": "70.72000000",
+        "high": "70.74000000",
+        "low": "70.68000000",
+        "close": "70.70000000",
+        "closeTime": 1796057579999
+      },
+      {
+        "openTime": 1796057580000,
+        "open": "70.69000000",
+        "high": "70.73000000",
+        "low": "70.67000000",
+        "close": "70.73000000",
+        "closeTime": 1796057639999
+      },
+      {
+        "openTime": 1796057640000,
+        "open": "70.72000000",
+        "high": "70.84000000",
+        "low": "70.72000000",
+        "close": "70.84000000",
+        "closeTime": 1796057699999
+      },
+      {
+        "openTime": 1796057700000,
+        "open": "70.84000000",
+        "high": "70.93000000",
+        "low": "70.84000000",
+        "close": "70.91000000",
+        "closeTime": 1796057759999
+      },
+      {
+        "openTime": 1796057760000,
+        "open": "70.91000000",
+        "high": "70.93000000",
+        "low": "70.88000000",
+        "close": "70.91000000",
+        "closeTime": 1796057819999
+      },
+      {
+        "openTime": 1796057820000,
+        "open": "70.92000000",
+        "high": "70.95000000",
+        "low": "70.89000000",
+        "close": "70.92000000",
+        "closeTime": 1796057879999
+      },
+      {
+        "openTime": 1796057880000,
+        "open": "70.92000000",
+        "high": "71.00000000",
+        "low": "70.92000000",
+        "close": "70.93000000",
+        "closeTime": 1796057939999
+      },
+      {
+        "openTime": 1796057940000,
+        "open": "70.93000000",
+        "high": "70.93000000",
+        "low": "70.90000000",
+        "close": "70.91000000",
+        "closeTime": 1796057999999
+      }
+    ]
+  }
+}
