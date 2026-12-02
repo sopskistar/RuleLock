@@ -136,3 +136,5 @@ h1,h2 { text-wrap: balance; }
 @media (max-width: 560px) {
   .chart text { font-size: 19px; }
 }
+
+.hero h1 { font-size: clamp(2.75rem, 5.4vw, 5.2rem); }

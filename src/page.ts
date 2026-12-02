@@ -47,7 +47,7 @@ export function renderPage(replay: boolean) {
 <body><a class="skip" href="#content">Skip to content</a>
 <div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
-<div><h1 id="headline">Know what<br>makes it pay.</h1><p class="lead">RuleLock puts the payout rule beside the trade.</p>
+<div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">RuleLock puts the payout rule beside the trade.</p>
 <a class="button primary" href="/replay#case">Replay a real SOL market <span aria-hidden="true">→</span></a></div>
 <aside class="dispatch"><p class="tag">Why RuleLock exists</p><p>Reuters reported that traders sued Kalshi after a leader-leaving-office market’s treatment of death was disputed. Kalshi said its rules were clear and that it reimbursed fees and net losses.</p><a href="${reuters}">Reuters, March 2026</a></aside>
 </section>`}
@@ -68,7 +68,7 @@ ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 </section>
 <section id="live" class="live" aria-labelledby="live-title"><div class="section-head"><div><h2 id="live-title">Check a live SOL market.</h2><p>Review the rule before opening the Jupiter trade screen.</p></div></div>
 <div class="live-sheet"><div id="live-data" aria-live="polite"><p id="live-status">Check Jupiter for an open SOL threshold market.</p><div id="live-market" hidden><h3 id="live-headline"></h3><p id="live-id" class="meta"></p><dl class="facts payouts"><div><dt>YES pays</dt><dd id="live-yes"></dd></div><div><dt>NO pays</dt><dd id="live-no"></dd></div><div><dt>Source and cutoff</dt><dd id="live-cutoff"></dd></div></dl><details><summary>Original rules</summary><blockquote id="live-rules"></blockquote><a id="live-source">Jupiter market record</a></details></div></div>
-<aside class="handoff"><h3>Venue handoff</h3><p>No order created. Any trade is reviewed and placed in Jupiter.</p><p id="venue-selection" hidden></p><a id="venue-link" class="button primary" hidden target="_blank" rel="noopener">Open this event in Jupiter <span aria-hidden="true">↗</span></a><button id="refresh" type="button" class="button" hidden>Check live market</button><noscript><p>Enable JavaScript to check live availability.</p></noscript></aside></div>
+<aside class="handoff"><h3>Venue handoff</h3><p>No order created. Any trade is reviewed and placed in Jupiter.</p><p id="venue-selection" hidden></p><a id="venue-link" class="button primary" hidden target="_blank" rel="noopener"><span id="venue-label"></span> <span aria-hidden="true">↗</span></a><button id="refresh" type="button" class="button" hidden>Check live market</button><noscript><p>Enable JavaScript to check live availability.</p></noscript></aside></div>
 </section></main>
 <footer class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="30" height="30" alt="">RuleLock</a><a href="https://github.com/sopskistar/RuleLock">Source code</a></footer></body></html>`;
 }

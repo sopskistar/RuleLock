@@ -23,3 +23,7 @@
 - Inspected [desktop](qa/desktop.png), [tablet](qa/tablet.png), [mobile](qa/mobile.png), [live rule](qa/live.png), and [venue](qa/venue.png) captures. Keyboard link, replay toggle, original rules disclosure, reduced motion, expired response and 429 recovery passed. The replay is server-rendered and is independent of Jupiter availability.
 - Hallmark lint ended with zero failures, reflexes or warnings. Its render tier could not locate Puppeteer; Chromium screenshots provided the separate visual check. Impeccable browser and design reviews led to earlier payout placement on narrow screens, larger chart labels, corrected replay heading levels, a separate skip-link position and better wrapping. The warm paper palette was retained as an explicit identity choice.
 - Deployed to the authenticated Vercel account using `vercel deploy --prod`. Deployment ID `dpl_DAWmd56hhxHyZErHkotmfpxaQ4ri`. Local browser tooling reused cached Chromium. No Jupiter credential was needed for verification.
+
+## Public release
+
+The homepage and README lead with the recorded SOL payout. The live handoff names the selected strike and directs the judge to **More Markets** in Jupiter if needed. The public release branch was cut before the local video milestone.

@@ -67,6 +67,7 @@ async function checkLive() {
     get('live-rules').textContent = market.rules;
     get('live-source').href = market.source;
     selection.textContent = 'In Jupiter, select the $' + market.strike + ' strike. Expand More Markets if needed.';
+    get('venue-label').textContent = 'Open Jupiter and select $' + market.strike;
     link.href = market.venue;
     live.hidden = selection.hidden = link.hidden = false;
     timer = setTimeout(expire, expiry - Date.now());
