@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "module": "NodeNext", "strict": true,
+    "rootDir": ".", "outDir": "dist", "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": true, "noEmitOnError": true,
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "api"]
+}

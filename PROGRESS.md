@@ -12,3 +12,7 @@
 ## Phase 2 · Identity and design
 
 [Design decisions](DESIGN.md) document the reference review, original mark, palette, responsive hierarchy and data states. Brand exports live in `public/brand`. The existing name and product sentence are preserved.
+
+## Phase 3 · Working flows
+
+`npm run build` and `PORT=3040 npm start` serve the historical replay and the live API. A fresh local production GET to `/api/live` returned `POLY-7425176` with the exact rule and Jupiter's Dec 5 event URL. The Jupiter event identifies the date and family, with the $75 strike selected manually at the venue. RuleLock exposes no quote or order submission.
