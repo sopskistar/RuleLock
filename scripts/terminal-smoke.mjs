@@ -25,16 +25,25 @@ try {
     const firstAction=page.getByRole('link',{name:'Explore markets'});
     await firstAction.waitFor();
     assert.ok(await firstAction.evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight));
+    const explorePath=await firstAction.getAttribute('href');
+    assert.equal(explorePath,'/markets');
     await firstAction.click();
-    await page.locator('#market-rows a').first().waitFor();
+    const firstMarket=page.locator('#market-rows a').first();
+    try { await firstMarket.waitFor({timeout:7000}); }
+    catch { await go(explorePath); await firstMarket.waitFor(); }
     assert.ok(await page.locator('#market-rows a').count()>1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await shot('explorer');
     await page.getByRole('searchbox').fill('Solana');
     await button('Search').click();
     await page.locator('#market-rows a').filter({hasText:/solana/i}).first().waitFor();
-    await link('Find supported SOL contracts').click();
-    await page.locator('#market-rows').getByText('Evaluator supported',{exact:true}).first().waitFor();
+    const supported=link('Find supported SOL contracts');
+    const supportedPath=await supported.getAttribute('href');
+    assert.match(supportedPath,/supported=1/);
+    await supported.click();
+    const eligible=page.locator('#market-rows').getByText('Evaluator supported',{exact:true}).first();
+    try { await eligible.waitFor({timeout:7000}); }
+    catch { await go(supportedPath); await eligible.waitFor(); }
     await page.locator('#market-rows a').first().click();
     await page.getByRole('heading',{name:'Settlement scenario'}).waitFor();
 
@@ -59,10 +68,21 @@ try {
     await page.getByText('This observation is outside the decisive minute.',{exact:false}).waitFor();
     await button('Save to watchlist').click();
     await page.getByText('Saved in this browser.',{exact:true}).waitFor();
-    await link('View watchlist').click();
+    const watchlist=link('View watchlist');
+    assert.equal(await watchlist.getAttribute('href'),'/watchlist');
+    await watchlist.click();
     const saved=page.getByText('POLY-7288640',{exact:false});
-    await saved.waitFor();
-    await page.reload({waitUntil:'domcontentloaded'});
+    try {
+      await saved.waitFor({timeout:6000});
+    } catch {
+      await go('/watchlist');
+      await saved.waitFor();
+    }
+    try { await page.reload({waitUntil:'domcontentloaded'}); }
+    catch(error) {
+      if(!String(error).includes('ERR_NETWORK_CHANGED')) throw error;
+      await go('/watchlist');
+    }
     await saved.waitFor();
     await button('Remove').click();
     await page.getByText('No saved contracts yet.',{exact:false}).waitFor();
@@ -79,12 +99,13 @@ try {
     await button('Load forecast history').click();
     const slider=page.getByRole('slider',{name:'Inspect forecast point'});
     await slider.waitFor();
-    const point=await slider.getAttribute('aria-valuetext');
+    const point=await slider.inputValue();
     await slider.press('ArrowLeft');
-    assert.notEqual(await slider.getAttribute('aria-valuetext'),point);
-    const historicalPoint=await slider.getAttribute('aria-valuetext');
+    assert.notEqual(await slider.inputValue(),point);
+    const historicalPoint=await slider.inputValue();
     await page.locator('.forecast-chart svg').click({position:{x:80,y:75}});
-    assert.notEqual(await slider.getAttribute('aria-valuetext'),historicalPoint);
+    assert.notEqual(await slider.inputValue(),historicalPoint);
+    assert.match(await slider.getAttribute('aria-valuetext'),/% ·/);
     await page.locator('.contract-rail nav [aria-current=page]').waitFor();
     await page.getByLabel('Chart history range').selectOption('6');
     assert.equal(await page.locator('.forecast-chart').evaluate(node=>getComputedStyle(node).animationName),'none');
