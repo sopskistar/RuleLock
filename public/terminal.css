@@ -24,7 +24,7 @@
   .market-table td:first-child { min-width: 8rem; }
   .mast nav { flex-wrap: wrap; justify-content: flex-end; row-gap: .2rem; font-size: .86rem; }
 }
-.workspace-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: 1rem; }
+.workspace-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); grid-template-areas: "forecast payout"; gap: 1rem; }
 .terminal-section { margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; padding: clamp(1rem,3vw,1.6rem); background: var(--white); min-width: 0; }
 .terminal-section h2 { margin-bottom: 1rem; }
 .terminal-section h3 { margin-top: 1.1rem; font-size: 1.1rem; }
@@ -41,7 +41,12 @@
 .chart-controls input { flex: 1; min-width: 100px; accent-color: var(--green); }
 .chart-readout { width: 100%; }
 .source-feedback { margin-top: .85rem; overflow-wrap: anywhere; }
-@media (max-width: 760px) { .workspace-grid { grid-template-columns: 1fr; } }
+.contract-forecast { grid-area: forecast; }
+.contract-payout { grid-area: payout; }
+@media (max-width: 800px) {
+  .workspace-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "payout" "forecast"; }
+  .forecast-chart text { font-size: 18px; }
+}
 .scenario-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .scenario-form label { display: grid; gap: .3rem; }
 .scenario-result { display: block; font-weight: 700; margin-top: .9rem; }
@@ -66,12 +71,12 @@
 .market-table .supported-tag { color: var(--green); font-weight: 700; }
 .market-table small + small { margin-top: .13rem; }
 .market-status { font-size: .88rem; font-variant-numeric: tabular-nums; }
-.workspace-grid > section:first-child { background: var(--panel); color: var(--paper); }
-.workspace-grid > section:first-child .forecast-grid { stroke: var(--chart-line); }
-.workspace-grid > section:first-child .forecast-line { stroke: var(--positive); }
-.workspace-grid > section:first-child .forecast-dot { fill: var(--acid); }
-.workspace-grid > section:first-child .forecast-chart text { fill: var(--mist); }
-.workspace-grid > section:first-child .chart-readout { color: var(--acid); }
+.contract-forecast { background: var(--panel); color: var(--paper); }
+.contract-forecast .forecast-grid { stroke: var(--chart-line); }
+.contract-forecast .forecast-line { stroke: var(--positive); }
+.contract-forecast .forecast-dot { fill: var(--acid); }
+.contract-forecast .forecast-chart text { fill: var(--mist); }
+.contract-forecast .chart-readout { color: var(--acid); }
 .forecast-chart { animation: show-observations .25s ease-out both; }
 @keyframes show-observations { from { opacity: .55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .forecast-chart { animation: none; } }

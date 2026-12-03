@@ -293,6 +293,7 @@ async function showMarket(event, market) {
     heading.append(watchControls);
     const grid = create('div',undefined,'workspace-grid');
     const chart = section('YES forecast');
+    chart.classList.add('contract-forecast');
     const chartData = create('div',undefined,'forecast-chart');
     const chartStatus = create('p','Jupiter’s historical forecast series for this contract.');
     chartStatus.setAttribute('role','status');
@@ -309,6 +310,7 @@ async function showMarket(event, market) {
     });
     chart.append(chartStatus,chartData,load);
     const payout = section('Payout and continuation');
+    payout.classList.add('contract-payout');
     const meta = create('dl',undefined,'facts terminal-facts');
     const quotes = fact('Buy YES / NO','—');
     const closes = fact('Time to trading cutoff','—');
@@ -360,7 +362,7 @@ async function showMarket(event, market) {
     const evidencePanel=section('Settlement evidence');
     if(m.model) observedData(evidencePanel,m);
     else evidencePanel.append(create('p','Independent source observations are unavailable for this rule.'));
-    grid.append(chart,payout);
+    grid.append(payout,chart);
     root.append(heading,grid,rules,evidencePanel);
     if (m.model) root.append(simulator(m));
   } catch (error) { $('workspace-status').textContent = error.message; }

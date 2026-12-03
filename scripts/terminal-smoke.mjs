@@ -51,9 +51,12 @@ try {
     await button('Calculate scenario').click();
     await page.getByText('This observation is outside the decisive minute.',{exact:false}).waitFor();
     await button('Save to watchlist').click();
+    await page.getByText('Saved in this browser.',{exact:true}).waitFor();
     await link('View watchlist').click();
-    await page.reload();
-    await page.getByText('POLY-7288640',{exact:false}).waitFor();
+    const saved=page.getByText('POLY-7288640',{exact:false});
+    await saved.waitFor();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await saved.waitFor();
     await button('Remove').click();
     await page.getByText('No saved contracts yet.',{exact:false}).waitFor();
 
