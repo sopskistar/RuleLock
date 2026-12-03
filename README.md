@@ -8,6 +8,15 @@ RuleLock shows what makes a Solana prediction pay before you trade. In March 202
 
 [Open the deployed app](https://rulelock-six.vercel.app) · [Replay the case](https://rulelock-six.vercel.app/replay#case)
 
+## Terminal
+
+- [Explore markets](https://rulelock-six.vercel.app/markets) with Jupiter search, category filters and a supported-contract filter. Status and evaluator filters narrow the current returned page.
+- Open a workspace to see fresh YES/NO buy prices, a Jupiter forecast chart, cutoff, original rules and provider result. Supported SOL contracts also expose a sourced Binance candle and a hypothetical scenario calculator.
+- [Compare two verified cases](https://rulelock-six.vercel.app/cases) using the same $70.91 observation. A strict $75 threshold paid NO, while the $70–$80 price bracket paid YES. [Bracket fixture](evidence/sol-noon-bracket.json)
+- Save a market to the [browser watchlist](https://rulelock-six.vercel.app/watchlist) to revisit it and check its deadline.
+
+Only exact, verified SOL noon rule text enables deterministic evaluation. Finite brackets include the lower boundary and exclude the upper boundary. Forecast history comes from Jupiter and is distinct from Binance settlement evidence. Provider volume is displayed in the units returned by Jupiter. Continuation opens the matching Polymarket-backed event in Jupiter. Select the shown contract there. RuleLock never creates an order.
+
 ## Run
 
 Requires Node.js 24. Jupiter reads were verified keyless. An optional `JUPITER_API_KEY` belongs in the server environment or local `.env`, as shown in [.env.example](.env.example).
@@ -56,3 +65,5 @@ RULELOCK_URL=https://rulelock-six.vercel.app REQUIRE_LIVE=1 REQUIRE_VENUE=1 npm 
 See the [release progress](PROGRESS.md).
 
 For first-time trader and judge sessions, use the [user-testing checklist](USER-TESTING.md).
+
+Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/terminal-smoke.mjs`. Set `REQUIRE_VENUE=1` to verify the external Jupiter continuation. See [terminal verification](TERMINAL-VERIFICATION.md) for provider coverage and evidence limits.

@@ -13,7 +13,13 @@ export function decimalUnits(value: string): bigint {
   return BigInt(whole + fraction.padEnd(8, '0'));
 }
 
+export type SettlementRule = {type: 'threshold'; strike: string} | {type: 'bracket'; lower: string; upper: string};
+
 export function evaluate(candles: readonly Candle[], cutoff: number, strike: string, reported: string | null) {
+  return evaluateRule(candles, cutoff, {type: 'threshold', strike}, reported);
+}
+
+export function evaluateRule(candles: readonly Candle[], cutoff: number, rule: SettlementRule, reported: string | null) {
   const matching = candles.filter(candle =>
     candle.openTime === cutoff - 60_000 && candle.closeTime === cutoff - 1
   );
@@ -24,7 +30,15 @@ export function evaluate(candles: readonly Candle[], cutoff: number, strike: str
   const [candle] = matching;
   let result: 'yes' | 'no';
   try {
-    result = decimalUnits(candle.close) > decimalUnits(strike) ? 'yes' : 'no';
+    const close = decimalUnits(candle.close);
+    if (rule.type === 'threshold') {
+      result = close > decimalUnits(rule.strike) ? 'yes' : 'no';
+    } else {
+      const lower = decimalUnits(rule.lower);
+      const upper = decimalUnits(rule.upper);
+      if (lower >= upper) return {state: 'invalid'} as const;
+      result = close >= lower && close < upper ? 'yes' : 'no';
+    }
   } catch {
     return {state: 'invalid'} as const;
   }

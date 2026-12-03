@@ -45,7 +45,7 @@ export function renderPage(replay: boolean) {
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/app-180.png">
 <link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
 <body><a class="skip" href="#content">Skip to content</a>
-<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
+<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">RuleLock puts the payout rule beside the trade.</p>
 <a class="button primary" href="/replay#case">Replay a real SOL market <span aria-hidden="true">→</span></a></div>

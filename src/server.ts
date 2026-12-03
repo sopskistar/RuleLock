@@ -2,6 +2,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {getLive} from './jupiter.ts';
+import {terminalApi} from './terminal.ts';
+import {terminalPage} from './terminal-page.ts';
 import {renderPage} from './page.ts';
 
 const source = import.meta.url.endsWith('.ts');
@@ -20,6 +22,15 @@ const server = createServer(async (req, res) => {
     return;
   }
   const path = req.url?.split('?')[0];
+  if (path === '/api/terminal') {
+    const response = await terminalApi(new URL(req.url ?? '/', 'http://localhost'));
+    res.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text());
+    return;
+  }
+  if (path === '/markets' || path === '/cases' || path === '/watchlist' || path?.startsWith('/markets/')) {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(terminalPage(path === '/cases' ? 'cases' : ''));
+    return;
+  }
   if (path === '/api/live') {
     res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
     res.end(JSON.stringify(await getLive()));

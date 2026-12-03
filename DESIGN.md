@@ -11,3 +11,10 @@ Desktop places the chart and settlement reading side by side. At tablet and phon
 - [shadcn Collapsible](https://ui.shadcn.com/docs/components/collapsible) informed progressive disclosure of original rules with native details.
 - [React Bits Animated Content](https://reactbits.dev/animations/animated-content) and [Magic UI Animated Beam](https://magicui.design/docs/components/animated-beam) informed a brief targeted reveal without a continuing effect.
 - [beUI Charts](https://beui.dev/) and [60fps Motion](https://60fps.design/) informed chart emphasis and compact, reversible interaction. The other requested galleries were checked for navigation, composition, footer and background approaches. All artwork and interaction code are original.
+
+## Terminal extension
+
+Coinbase Advanced informed the chart-and-contract layout and compact market rows. The terminal keeps the established RuleLock palette, mark, and paper evidence surface. A dark chart distinguishes market forecasts from light settlement panels. Narrow rows stack the contract title over three labeled values. The forecast slider works with keyboard arrows and the entry animation is suppressed under reduced motion.
+
+- [Coinbase Advanced](https://www.coinbase.com/advanced-trade)
+- [TradingView chart workspace](https://www.tradingview.com/chart/)

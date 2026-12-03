@@ -1,0 +1,54 @@
+import replay from '../evidence/sol-noon.json' with {type:'json'};
+import bracket from '../evidence/sol-noon-bracket.json' with {type:'json'};
+import {evaluateRule} from './rule.ts';
+import {categories} from './terminal.ts';
+
+const escapeText = (value: string) => value.replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]!);
+
+export function terminalPage(view = '') {
+  const bracketResult = evaluateRule(replay.observations.candles, bracket.closeTime * 1000,
+    {type:'bracket',lower:'70',upper:'80'},bracket.result);
+  const library = `<section class="case-library">
+  <div class="terminal-lead"><h1>Settlement cases</h1><p>Two settled Jupiter contracts judged the same Binance observation and paid different sides.</p></div>
+  <div class="library-grid">
+  <article class="terminal-section"><p class="case-label">Nov 30, 2026 / strict threshold</p><h2>Was SOL above $75?</h2>
+  <p class="case-equation">$70.91 &lt; $75</p><p>SOL rose in the final five minutes. The noon close was below the strike, so NO paid.</p>
+  <p>Jupiter reported NO. RuleLock independently calculates NO.</p><a class="button primary" href="/replay#case">Open the original replay</a></article>
+  <article class="terminal-section" id="bracket"><p class="case-label">Nov 30, 2026 / price bracket</p><h2>Was SOL in the $70–$80 bracket?</h2>
+  <p class="case-equation">$70 ≤ $70.91 &lt; $80</p><p>The same close paid YES for this contract. At exactly $80, the published tie rule awards the next bracket.</p>
+  <p>Jupiter reported ${escapeText(bracket.result.toUpperCase())}. RuleLock independently calculates ${bracketResult.result?.toUpperCase() ?? 'unavailable'}.</p>
+  <a class="button primary" href="/markets/${bracket.eventId}/${bracket.marketId}">Open the bracket workspace</a></article>
+  </div>
+  <section class="terminal-section"><h2>Bracket evidence</h2><p>Binance SOL/USDT · 11:59 a.m. to noon ET · one-minute close</p>
+  <details><summary>Read the original bracket rule</summary><blockquote>${escapeText(bracket.rulesPrimary)}</blockquote></details>
+  <div class="link-row"><a href="${escapeText(bracket.officialSource)}">Jupiter outcome</a>
+  <a href="${escapeText(bracket.original)}">Original Polymarket contract</a>
+  <a href="${escapeText(replay.observations.url)}">Binance observations</a></div></section></section>`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markets | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/terminal.css">
+<script defer src="/terminal.js"></script></head>
+<body class="terminal"><a class="skip" href="#terminal-content">Skip to content</a>
+<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a>
+<nav aria-label="Main"><a href="/markets">Markets</a><a href="/cases">Cases</a><a href="/watchlist">Watchlist</a></nav></header></div>
+<main id="terminal-content" class="shell terminal-main">
+${view === 'cases' ? library : ''}
+<section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Open a contract to recheck its status and payout rules.</p></div>
+<div id="watch-items"></div></section>
+<section id="explorer" hidden>
+<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row"><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
+<form id="market-filters" class="market-filters"><label>Search markets<input name="q" type="search" placeholder="Try Solana" maxlength="90"></label>
+<label>Category<select name="category"><option value="">All categories</option>${categories.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select></label>
+<label>Status<select name="status"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
+<label class="check-label"><input name="supported" type="checkbox"> Evaluator supported</label><button class="button primary">Search</button></form>
+<p id="explorer-status" class="market-status" role="status"></p>
+<div class="market-table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Contract</th><th scope="col" role="columnheader">YES / NO</th><th scope="col" role="columnheader">Expiry</th><th scope="col" role="columnheader">Provider volume</th></tr></thead><tbody role="rowgroup" id="market-rows"></tbody></table></div>
+<div class="pagination"><button id="previous" class="button" type="button" hidden>Previous page</button><button id="next" class="button" type="button" hidden>Next page</button></div>
+</section>
+<section id="workspace" hidden><a href="/markets">Market explorer</a><p id="workspace-status" class="market-status" role="status"></p><div id="market-detail"></div></section>
+<noscript><p>Enable JavaScript to browse live markets. <a href="/replay#case">Open the recorded replay</a>.</p></noscript>
+</main><footer class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="30" height="30" alt="">RuleLock</a><a href="https://github.com/sopskistar/RuleLock">Source code</a></footer>
+</body></html>`;
+}
