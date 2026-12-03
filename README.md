@@ -67,3 +67,5 @@ See the [release progress](PROGRESS.md).
 For first-time trader and judge sessions, use the [user-testing checklist](USER-TESTING.md).
 
 Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/terminal-smoke.mjs`. Set `REQUIRE_VENUE=1` to verify the external Jupiter continuation. See [terminal verification](TERMINAL-VERIFICATION.md) for provider coverage and evidence limits.
+
+[RuleLock social and repository preview graphic](public/brand/share.png)

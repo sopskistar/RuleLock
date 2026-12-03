@@ -18,3 +18,13 @@ Coinbase Advanced informed the chart-and-contract layout and compact market rows
 
 - [Coinbase Advanced](https://www.coinbase.com/advanced-trade)
 - [TradingView chart workspace](https://www.tradingview.com/chart/)
+
+## Premium release
+
+The baseline audit captured the homepage, explorer, workspace, cases, replay and watchlist at 1440, 768 and 390 pixels. The homepage led with proof but hid discovery in the header. The workspace buried the simulator, offered a keyboard scrubber without direct chart inspection, and required a page reload to refresh prices. Watchlist entries displayed fixed deadlines.
+
+The five ChatGPT image shares could not be opened. Public [PolySigma Terminal](https://terminal.polysigma.io/) established a chart-led terminal reference. [PolyHedge's project walkthrough](https://devpost.com/software/polyhedge-zl0a4w) informed the explicit input, scenario and outcome sequence. [UniMarkets](https://www.unimarkets.io/index) informed the discover-to-detail organization. Its actual app was invite-only. [Virtuals](https://app.virtuals.io/) provided a public workspace reference, with no authenticated flows used. [Mark Core](https://www.framer.com/marketplace/templates/mark-core/) informed typographic restraint outside finance. No reference assets were imported.
+
+RuleLock's own layout uses a contract rail, a forecast and scenario work area, and a payout panel. Payout leads on narrow screens. Navy and chartreuse carry across the terminal, while the original editorial evidence pages keep their paper palette. The forecast uses percentages and the scenario uses settlement-source USDT so the two scales stay legible.
+
+The approved bracket-and-close mark, wordmark and favicon passed inspection at their existing sizes. Updated the original SVG social graphic and PNG export to feature the actual $70.91 replay across both rules. The chart uses lightweight SVG with a pointer crosshair and a native keyboard slider. Motion emphasizes region changes, evidence disclosure, watch state and approaching cutoffs, with a reduced-motion equivalent.

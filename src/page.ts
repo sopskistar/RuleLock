@@ -47,8 +47,8 @@ export function renderPage(replay: boolean) {
 <body><a class="skip" href="#content">Skip to content</a>
 <div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
-<div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">RuleLock puts the payout rule beside the trade.</p>
-<a class="button primary" href="/replay#case">Replay a real SOL market <span aria-hidden="true">→</span></a></div>
+<div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">See what pays before you trade on Jupiter.</p>
+<div class="link-row"><a class="button primary" href="/markets">Explore markets <span aria-hidden="true">→</span></a><a class="hero-secondary" href="/replay#case">Replay a real SOL market</a></div></div>
 <aside class="dispatch"><p class="tag">Why RuleLock exists</p><p>Reuters reported that traders sued Kalshi after a leader-leaving-office market’s treatment of death was disputed. Kalshi said its rules were clear and that it reimbursed fees and net losses.</p><a href="${reuters}">Reuters, March 2026</a></aside>
 </section>`}
 </div>

@@ -143,7 +143,9 @@ export async function terminalApi(url: URL) {
       const e = record(snap.data);
       const m = Array.isArray(e.markets) ? e.markets.find(item => record(item).marketId === marketId) : undefined;
       const market = normalizeMarket(m, e);
-      return market ? respond({checkedAt: snap.checkedAt, market}) : respond({error: 'Market unavailable in this event.'}, 404);
+      const related = Array.isArray(e.markets) ? e.markets.map(item => normalizeMarket(item,e)).flatMap(item =>
+        item ? [{marketId:item.marketId,eventId:item.eventId,title:item.title}] : []) : [];
+      return market ? respond({checkedAt: snap.checkedAt, market, related}) : respond({error: 'Market unavailable in this event.'}, 404);
     }
     if (action === 'chart' && idPattern.test(eventId) && idPattern.test(marketId)) {
       const snap = await read('/forecast?marketId=' + marketId, 60_000);

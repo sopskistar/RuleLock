@@ -10,7 +10,7 @@ export function terminalPage(view = '') {
   const bracketResult = evaluateRule(replay.observations.candles, bracket.closeTime * 1000,
     {type:'bracket',lower:'70',upper:'80'},bracket.result);
   const library = `<section class="case-library">
-  <div class="terminal-lead"><h1>Settlement cases</h1><p>Two settled Jupiter contracts judged the same Binance observation and paid different sides.</p></div>
+  <div class="terminal-lead"><h1>Settlement cases</h1><p>Two settled Jupiter contracts judged the same Binance observation and paid different sides.</p><p class="shared-close"><strong>$70.91</strong> <span>Shared Binance close / noon ET</span></p></div>
   <div class="library-grid">
   <article class="terminal-section"><p class="case-label">Nov 30, 2026 / strict threshold</p><h2>Was SOL above $75?</h2>
   <p class="case-equation">$70.91 &lt; $75</p><p>SOL rose in the final five minutes. The noon close was below the strike, so NO paid.</p>
@@ -27,7 +27,7 @@ export function terminalPage(view = '') {
   <a href="${escapeText(replay.observations.url)}">Binance observations</a></div></section></section>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markets | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
+<title>${view === 'cases' ? 'Settlement cases' : view === 'watchlist' ? 'Watchlist' : 'Markets'} | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/terminal.css">
 <script defer src="/terminal.js"></script></head>
 <body class="terminal"><a class="skip" href="#terminal-content">Skip to content</a>
@@ -38,7 +38,7 @@ ${view === 'cases' ? library : ''}
 <section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Open a contract to recheck its status and payout rules.</p></div>
 <div id="watch-items"></div></section>
 <section id="explorer" hidden>
-<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row"><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
+<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row discovery-actions"><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
 <form id="market-filters" class="market-filters"><label>Search markets<input name="q" type="search" placeholder="Try Solana" maxlength="90"></label>
 <label>Category<select name="category"><option value="">All categories</option>${categories.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select></label>
 <label>Status<select name="status"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option></select></label>

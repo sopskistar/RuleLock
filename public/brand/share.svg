@@ -2,9 +2,11 @@
  <rect width="1200" height="630" fill="#111b25"/>
  <path d="M94 66H82v45h12m24-45h12v45h-12M106 70v37" fill="none" stroke="#dbf477" stroke-width="6"/>
  <text x="151" y="104" fill="#f7f5ef" font-family="DejaVu Sans,sans-serif" font-size="38" font-weight="bold">RuleLock</text>
- <text x="78" y="280" fill="#f7f5ef" font-family="DejaVu Sans,sans-serif" font-size="86" font-weight="bold">Know what pays.</text>
- <text x="82" y="359" fill="#b8c5c9" font-family="DejaVu Sans,sans-serif" font-size="35">Read the payout rule before you trade on Solana.</text>
- <path d="M82 515h1036m-260-33v95" stroke="#465961" stroke-width="2"/>
- <path d="m82 558 100-19 105 11 120-28 104 12 120-30 113 7 114-30" stroke="#dbf477" stroke-width="4" fill="none"/>
- <circle cx="858" cy="481" r="7" fill="#dbf477"/>
+ <text x="78" y="249" fill="#f7f5ef" font-family="DejaVu Sans,sans-serif" font-size="79" font-weight="bold">Know what pays.</text>
+ <text x="82" y="322" fill="#becbd0" font-family="DejaVu Sans,sans-serif" font-size="29">One Binance close. Two real settlement rules.</text>
+ <path d="M82 400h1036M82 544h1036m-516-116v89" stroke="#40545e" stroke-width="2"/>
+ <text x="82" y="463" fill="#becbd0" font-family="DejaVu Sans,sans-serif" font-size="24">Strict $75 threshold</text>
+ <text x="82" y="511" fill="#f2a99d" font-family="DejaVu Sans Mono,monospace" font-size="35">$70.91 → NO</text>
+ <text x="637" y="463" fill="#becbd0" font-family="DejaVu Sans,sans-serif" font-size="24">$70–$80 bracket</text>
+ <text x="637" y="511" fill="#dbf477" font-family="DejaVu Sans Mono,monospace" font-size="35">$70.91 → YES</text>
 </svg>

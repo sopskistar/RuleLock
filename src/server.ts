@@ -28,7 +28,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (path === '/markets' || path === '/cases' || path === '/watchlist' || path?.startsWith('/markets/')) {
-    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(terminalPage(path === '/cases' ? 'cases' : ''));
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(terminalPage(path === '/cases' || path === '/watchlist' ? path.slice(1) : ''));
     return;
   }
   if (path === '/api/live') {

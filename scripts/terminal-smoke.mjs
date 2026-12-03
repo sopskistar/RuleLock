@@ -21,7 +21,11 @@ try {
     const link=name=>page.getByRole('link',{name,exact:true});
     const button=name=>page.getByRole('button',{name,exact:true});
     const shot=name=>page.screenshot({path:join(out,device+'-'+name+'.png')});
-    await go('/markets');
+    await go('/');
+    const firstAction=page.getByRole('link',{name:'Explore markets'});
+    await firstAction.waitFor();
+    assert.ok(await firstAction.evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight));
+    await firstAction.click();
     await page.locator('#market-rows a').first().waitFor();
     assert.ok(await page.locator('#market-rows a').count()>1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -44,6 +48,9 @@ try {
     await link('Open the bracket workspace').click();
     await button('Calculate scenario').click();
     await page.getByText('Simulated payout: YES',{exact:true}).waitFor();
+    await page.locator('.settlement-lab svg').waitFor();
+    await page.getByText(/Decisive close 70\.91000000 USDT/).waitFor();
+    await page.locator('.settlement-lab').screenshot({path:join(out,device+'-scenario.png')});
     await page.getByLabel('Hypothetical close (USDT)').fill('80');
     await button('Calculate scenario').click();
     await page.getByText('Simulated payout: NO',{exact:true}).waitFor();
@@ -63,6 +70,11 @@ try {
     const live=await (await page.request.get(origin+'/api/live')).json();
     assert.equal(live.state,'live',JSON.stringify(live));
     const workspace='/markets/'+live.venue.split('/').at(-1)+'/'+live.marketId;
+    await page.route('**/api/terminal?view=market&**',request=>request.fulfill({status:503,json:{error:'The data provider is unavailable. Try again shortly.'}}));
+    await go(workspace);
+    await page.getByText('The data provider is unavailable. Try again shortly.',{exact:true}).waitFor();
+    assert.equal(await link('Open Jupiter and select $'+live.strike).count(),0);
+    await page.unroute('**/api/terminal?view=market&**');
     await go(workspace);
     await button('Load forecast history').click();
     const slider=page.getByRole('slider',{name:'Inspect forecast point'});
@@ -70,6 +82,11 @@ try {
     const point=await slider.getAttribute('aria-valuetext');
     await slider.press('ArrowLeft');
     assert.notEqual(await slider.getAttribute('aria-valuetext'),point);
+    const historicalPoint=await slider.getAttribute('aria-valuetext');
+    await page.locator('.forecast-chart svg').click({position:{x:80,y:75}});
+    assert.notEqual(await slider.getAttribute('aria-valuetext'),historicalPoint);
+    await page.locator('.contract-rail nav [aria-current=page]').waitFor();
+    await page.getByLabel('Chart history range').selectOption('6');
     assert.equal(await page.locator('.forecast-chart').evaluate(node=>getComputedStyle(node).animationName),'none');
     await button('Check Binance evidence').click();
     await page.getByText(/Latest completed 1m close:/).waitFor();
