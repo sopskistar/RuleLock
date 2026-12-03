@@ -54,3 +54,5 @@ RULELOCK_URL=https://rulelock-six.vercel.app REQUIRE_LIVE=1 REQUIRE_VENUE=1 npm 
 ```
 
 See the [release progress](PROGRESS.md).
+
+For first-time trader and judge sessions, use the [user-testing checklist](USER-TESTING.md).
