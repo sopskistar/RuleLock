@@ -6,7 +6,7 @@ const [origin='http://127.0.0.1:3083', output='/tmp/rulelock-owner-qa']=process.
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.RULELOCK_CHROMIUM});
 try {
-  for(const [device,width,height] of [['desktop',1440,960],['mobile',390,844]]){
+  for(const [device,width,height] of [['desktop',1440,960],['tablet',820,1024],['mobile',390,844]]){
     if(process.argv[4]&&process.argv[4]!==device)continue;
     const context=await browser.newContext({viewport:{width,height},reducedMotion:device==='mobile'?'reduce':'no-preference'});
     const page=await context.newPage();
@@ -74,7 +74,7 @@ try {
     await go(detail);
     await page.getByRole('button',{name:'Save to watchlist'}).click();
     await page.locator('#settlement-scenario input').fill('70.91');
-    await page.getByRole('button',{name:'Calculate scenario'}).click();
+    await page.getByRole('button',{name:'Apply scenario'}).click();
     await page.getByText(/Simulated payout: (YES|NO)/).waitFor();
     await go('/compare');
     await page.locator('#compare-results .intel-row').nth(1).waitFor({timeout:25000});

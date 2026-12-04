@@ -10,14 +10,14 @@ RuleLock shows what makes a Solana prediction pay before you trade. In March 202
 
 ## Terminal
 
-- [Explore markets](https://rulelock-six.vercel.app/markets) with Jupiter search, category filters and a supported-contract filter. Status and evaluator filters narrow the current returned page.
-- Open a workspace to see fresh YES/NO buy prices, a Jupiter forecast chart, cutoff, original rules and provider result. Supported SOL contracts also expose a sourced Binance candle and a hypothetical scenario calculator.
-- [Compare two verified cases](https://rulelock-six.vercel.app/cases) using the same $70.91 observation. A strict $75 threshold paid NO, while the $70–$80 price bracket paid YES. [Bracket fixture](evidence/sol-noon-bracket.json)
-- Use [Settlement Radar](https://rulelock-six.vercel.app/radar) to find upcoming SOL contracts, sort by distance to a payout boundary, and inspect crossings from consecutive completed Binance minutes.
+- [Explore markets](https://rulelock-six.vercel.app/markets) with Jupiter search, category filters and a supported-contract filter. Select SOL, BTC, ETH or XRP for the supported catalog. General discovery includes other Jupiter markets, with status and evaluator filters applied to the returned page.
+- Open a workspace to see fresh YES/NO buy prices, a Jupiter forecast chart, cutoff, original rules and provider result. Supported SOL, BTC, ETH and XRP contracts also expose a sourced Binance candle and a hypothetical scenario calculator.
+- [Open Verified Cases](https://rulelock-six.vercel.app/cases) using the same $70.91 observation. A strict $75 threshold paid NO, while the $70–$80 price bracket paid YES. [Bracket fixture](evidence/sol-noon-bracket.json) · [BTC, ETH and XRP cases](evidence/asset-noon-2026-12-04.json)
+- Use [Settlement Radar](https://rulelock-six.vercel.app/radar) to find upcoming contracts by asset, sort by distance to a payout boundary, and inspect crossings from consecutive completed Binance minutes.
 - Open [Contract Comparison](https://rulelock-six.vercel.app/compare) to chart up to eight compatible live contracts and apply one hypothetical close to every selected rule.
 - Save contracts to the [browser watchlist](https://rulelock-six.vercel.app/watchlist) to monitor deadlines, observations, prices and outcomes while the page is visible. The monitor can independently confirm a resolved result when the exact decisive close is available.
 
-Only exact, verified SOL noon rule text enables deterministic evaluation. Finite brackets include the lower boundary and exclude the upper boundary. Forecast history comes from Jupiter and is distinct from Binance settlement evidence. Provider volume is displayed in the units returned by Jupiter. Continuation opens the matching Polymarket-backed event in Jupiter. Select the shown contract there. RuleLock never creates an order.
+Deterministic evaluation requires an exact match to the verified Binance noon rule, the asset pair and the date and cutoff in New York. Finite brackets include the lower boundary and exclude the upper boundary. Forecast history comes from Jupiter and is distinct from Binance settlement evidence. Provider volume is displayed in the units returned by Jupiter. Continuation opens the matching Polymarket-backed event in Jupiter. Select the shown contract there. RuleLock never creates an order.
 
 ## Run
 
@@ -48,7 +48,7 @@ The daily threshold contract uses the Binance SOL/USDT one-minute close ending a
 
 ## Live continuation and evidence limits
 
-RuleLock checks Jupiter server-side and supports the verified daily SOL noon threshold and finite bracket rules. An open response with both sides priced unlocks the event-specific Jupiter link for up to 30 seconds. In Jupiter select the shown strike, expanding **More Markets** if needed. The app does not generate an order, quote a price, sign, or broadcast. Current market IDs can change as contracts close.
+RuleLock checks Jupiter server-side and supports the verified daily SOL, BTC, ETH and XRP noon threshold and finite bracket rules. An open response with both sides priced unlocks the event-specific Jupiter link for up to 30 seconds. In Jupiter select the shown strike, expanding **More Markets** if needed. The app does not generate an order, quote a price, sign, or broadcast. Current market IDs can change as contracts close.
 
 Jupiter did not provide a settlement-account reference for the replay market. The website reports the Jupiter result separately from the exact Binance reconstruction. Chainlink-specific Up/Down markets require different evidence and are outside the supported family.
 
@@ -68,8 +68,8 @@ See the [release progress](PROGRESS.md).
 
 For first-time trader and judge sessions, use the [user-testing checklist](USER-TESTING.md).
 
-Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/terminal-smoke.mjs`. Set `REQUIRE_VENUE=1` to verify the external Jupiter continuation. Run `node scripts/intelligence-smoke.mjs http://localhost:3000 mobile` to exercise Radar, Comparison and the active Watchlist. See [terminal verification](TERMINAL-VERIFICATION.md) for provider coverage and evidence limits.
+Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/terminal-smoke.mjs`. Set `REQUIRE_VENUE=1` to verify the external Jupiter continuation. Run `node scripts/intelligence-smoke.mjs http://localhost:3000 mobile` to exercise Radar, Comparison and the active Watchlist. Run `node scripts/continuation-acceptance.mjs http://localhost:3000` for browser checks of asset switching, scenario feedback, watchlist persistence and recorded outcomes. See [terminal verification](TERMINAL-VERIFICATION.md) for coverage and evidence limits.
 
 [RuleLock social and repository preview graphic](public/brand/share.png)
 
-Start from the homepage’s live SOL markets or follow the [browser-only testing guide](https://rulelock-six.vercel.app/#testing-guide).
+Start from the homepage’s live markets or follow the [browser-only testing guide](https://rulelock-six.vercel.app/#testing-guide).

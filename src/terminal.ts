@@ -22,21 +22,41 @@ const price = (value: unknown) => {
   return amount !== null && amount > 0 && amount < 1_000_000 ? amount / 10_000 : null;
 };
 
-const sourceName = 'Binance SOL/USDT · 1m close';
+export const settlementAssets = {SOL:'solana', BTC:'bitcoin', ETH:'ethereum', XRP:'xrp'} as const;
+type Asset = keyof typeof settlementAssets;
+const assetEntries = Object.entries(settlementAssets) as [Asset, string][];
 const bracketRule = compact(bracket.rulesPrimary);
-export function settlementModel(slug: string, title: string, rule: string, secondary: string): (SettlementRule & {source: string}) | null {
-  if (secondary) return null;
-  if (/^solana-above-on-[a-z]+-\d{1,2}-\d{4}$/.test(slug) &&
-      /^\d{1,6}(\.\d{1,8})?$/.test(title) && compact(rule) === listedRule) {
-    return {type: 'threshold', strike: title, source: sourceName};
+const digitPrice = '(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,8})?';
+const strikePattern = new RegExp('^'+digitPrice+'$');
+const bracketPattern = new RegExp('^('+digitPrice+')\\s*[-–]\\s*('+digitPrice+')$');
+const settlementDay = new Intl.DateTimeFormat('en-US', {
+  timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric',
+  hour:'numeric', minute:'numeric', hourCycle:'h23',
+});
+const slugDay = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'long', day:'numeric', year:'numeric'});
+const dateSuffix = (time:number) => slugDay.formatToParts(time)
+  .filter(part=>part.type!=='literal').map(part=>part.value.toLowerCase()).join('-');
+
+export function settlementModel(slug: string, title: string, rule: string, secondary: string, cutoff?: number | null):
+  (SettlementRule & {source:string; asset:Asset}) | null {
+  const match = slug.match(/^([a-z]+)-(above|price)-on-([a-z]+-\d{1,2}-\d{4})$/);
+  if (secondary || !match) return null;
+  const asset = assetEntries.find(([, name])=>name===match[1])?.[0];
+  if (!asset) return null;
+  if (cutoff !== undefined) {
+    if (!cutoff || cutoff % 60_000 || cutoff > 8.64e15) return null;
+    const day = Object.fromEntries(settlementDay.formatToParts(cutoff).map(part=>[part.type,Number(part.value)]));
+    if (day.hour!==12 || day.minute!==0 || match[3]!==dateSuffix(Date.UTC(day.year,day.month-1,day.day))) return null;
   }
-  if (/^solana-price-on-[a-z]+-\d{1,2}-\d{4}$/.test(slug) && compact(rule) === bracketRule) {
-    const bounds = title.match(/^(\d{1,6}(?:\.\d{1,8})?)\s*[-–]\s*(\d{1,6}(?:\.\d{1,8})?)$/);
-    if (bounds && decimalUnits(bounds[1]) < decimalUnits(bounds[2])) {
-      return {type: 'bracket', lower: bounds[1], upper: bounds[2], source: sourceName};
-    }
-  }
-  return null;
+  const threshold = match[2]==='above';
+  const expected = (threshold ? listedRule : bracketRule).replaceAll('SOL',asset);
+  if (compact(rule)!==expected) return null;
+  const source = 'Binance '+asset+'/USDT · 1m close';
+  if (threshold) return strikePattern.test(title) ? {type:'threshold',strike:title.replaceAll(',',''),source,asset} : null;
+  const bounds = title.match(bracketPattern);
+  if (!bounds) return null;
+  const [lower,upper] = bounds.slice(1).map(value=>value.replaceAll(',',''));
+  return decimalUnits(lower)<decimalUnits(upper) ? {type:'bracket',lower,upper,source,asset} : null;
 }
 
 export function simulate(rule: SettlementRule, cutoff: number, price: string, offset: number) {
@@ -60,15 +80,16 @@ export function normalizeMarket(raw: unknown, event: unknown) {
   const rules = str(m.rulesPrimary);
   const secondary = str(m.rulesSecondary);
   const slug = str(metadata.slug);
-  const cutoff = num(m.closeTime);
+  const seconds = num(m.closeTime);
+  const cutoff = seconds && seconds > 0 ? seconds * 1000 : null;
   const provider = str(m.provider);
   const labels = Array.isArray(m.outcomes) ? m.outcomes.filter((o): o is string => typeof o === 'string').slice(0, 2) : [];
   return {
     eventId, marketId, eventTitle, title, provider, slug, category: str(e.category), rules, secondary,
-    status: str(m.status), result: str(m.result), cutoff: cutoff && cutoff > 0 ? cutoff * 1000 : null,
+    status: str(m.status), result: str(m.result), cutoff,
     resultAccount: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(str(m.marketResultPubkey)) ? str(m.marketResultPubkey) : '',
     yes: price(pricing.buyYesPriceUsd), no: price(pricing.buyNoPriceUsd),
-    volume: num(pricing.volume), model: settlementModel(slug, title, rules, secondary), labels,
+    volume: num(pricing.volume), model: settlementModel(slug, title, rules, secondary, cutoff), labels,
     primary: `${base}/events/${eventId}/markets/${marketId}`,
     eventUrl: `https://jup.ag/prediction/${eventId}`,
   };
@@ -111,7 +132,7 @@ async function read(path: string, ttl = 20_000, host = base): Promise<Snapshot> 
   try { return await request; } finally { pending.delete(url); }
 }
 
-const radarPath='/events?category=crypto&subcategory=sol&includeMarkets=true&start=0&end=60';
+const radarPath=(asset:Asset)=>'/events?category=crypto&subcategory='+asset.toLowerCase()+'&includeMarkets=true&start=0&end=60';
 const samplePath='/events?includeMarkets=true&start=0&end=60';
 type Market = NonNullable<ReturnType<typeof normalizeMarket>>;
 function fromEvents(payload: unknown) {
@@ -128,10 +149,10 @@ function fromEvents(payload: unknown) {
   }
   return {markets:[...items.values()],hasNext:record(data.pagination).hasNext===true};
 }
-async function sourceSnapshot(cutoff?:number, limit='121') {
-  const path=candlePath(limit,cutoff);
+async function sourceSnapshot(asset:Asset, cutoff?:number, limit='121') {
+  const path=candlePath(limit,cutoff,asset);
   const snap=await read(path,cutoff&&Date.now()-cutoff>120_000?600_000:20_000,binanceHost);
-  return {checkedAt:snap.checkedAt,candles:completedCandles(snap.data,snap.checkedAt),source:binanceHost+path};
+  return {asset,checkedAt:snap.checkedAt,candles:completedCandles(snap.data,snap.checkedAt),source:binanceHost+path};
 }
 function parseRefs(params:URLSearchParams, maximum:number) {
   const refs=[...new Set(params.getAll('ref'))];
@@ -145,16 +166,13 @@ function liveMarkets(markets:Market[], now:number) {
   return markets.filter(m=>m.model&&m.cutoff&&m.cutoff>now&&m.status==='open');
 }
 
-const settlementDay = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', hourCycle:'h23'});
-const slugDay = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'long', day:'numeric', year:'numeric'});
-
-async function recentSettlements(now:number) {
+async function recentSettlements(now:number, asset:Asset) {
   const parts = Object.fromEntries(settlementDay.formatToParts(now).map(part=>[part.type,Number(part.value)]));
   for(let age=0;age<2;age++){
     const day=Date.UTC(parts.year,parts.month-1,parts.day-age-(parts.hour<12?1:0));
-    const suffix=slugDay.formatToParts(day).filter(p=>p.type!=='literal').map(p=>p.value.toLowerCase()).join('-');
+    const suffix=dateSuffix(day);
     const events=await Promise.all(['above','price'].map(async kind=>{
-      const slug='solana-'+kind+'-on-'+suffix;
+      const slug=settlementAssets[asset]+'-'+kind+'-on-'+suffix;
       const lookup=await read('/events/slug/'+slug,180_000,'https://gamma-api.polymarket.com');
       const eventId='POLY-'+str(record(lookup.data).id);
       if(!/^POLY-\d+$/.test(eventId))throw new UpstreamError(502);
@@ -177,9 +195,12 @@ export async function terminalApi(url: URL) {
   const marketId = params.get('market') ?? '';
   const respond = (value: unknown, status = 200) => Response.json(value, {status, headers: {'Cache-Control': 'no-store'}});
   try {
-    if(action==='recent') return respond({settled:await recentSettlements(Date.now()),checkedAt:Date.now()});
+    const asset = params.get('asset') ?? 'SOL';
+    if (!Object.hasOwn(settlementAssets,asset)) return respond({error:'Select a supported settlement asset.'},400);
+    const selectedAsset = asset as Asset;
+    if(action==='recent') return respond({asset,settled:await recentSettlements(Date.now(),selectedAsset),checkedAt:Date.now()});
     if (action === 'radar' || action === 'comparison' || action === 'coverage') {
-      const snapshot=await read(radarPath);
+      const snapshot=await read(radarPath(selectedAsset));
       const catalog=fromEvents(snapshot.data);
       const now=Date.now();
       const live=liveMarkets(catalog.markets,now);
@@ -187,20 +208,20 @@ export async function terminalApi(url: URL) {
         const broad=await read(samplePath);
         const discovery=fromEvents(broad.data);
         return respond({checkedAt:snapshot.checkedAt,discoverable:discovery.markets.length,discoverableHasNext:discovery.hasNext,
-          supported:live.length,solHasNext:catalog.hasNext,thresholds:live.filter(m=>m.model?.type==='threshold').length,
+          asset,supported:live.length,hasNext:catalog.hasNext,solHasNext:asset==='SOL'&&catalog.hasNext,thresholds:live.filter(m=>m.model?.type==='threshold').length,
           brackets:live.filter(m=>m.model?.type==='bracket').length});
       }
-      const source=await sourceSnapshot().catch(()=>null);
+      const source=await sourceSnapshot(selectedAsset).catch(()=>null);
       if(action==='comparison'){
         const refs=parseRefs(params,8);
         const selected=refs.flatMap(ref=>live.find(m=>m.eventId+'/'+m.marketId===ref)??[]);
-        if(refs.length!==selected.length||!compatible(selected))return respond({error:'Choose two or more open contracts with the same cutoff and settlement source.'},400);
+        if(refs.length!==selected.length||!compatible(selected))return respond({error:'Choose two or more open contracts with the same asset, cutoff and settlement source.'},400);
         const input=(params.get('price')??'').trim();
         if(input && !/^\d{1,12}(\.\d{1,8})?$/.test(input))return respond({error:'Enter a price with up to eight decimal places.'},400);
         return respond({checkedAt:snapshot.checkedAt,source,rows:selected.map(m=>({market:m,
           scenario:input?simulate(m.model!,m.cutoff!,input,0).result:null}))});
       }
-      return respond({checkedAt:snapshot.checkedAt,source:source ? {checkedAt:source.checkedAt,source:source.source,
+      return respond({asset,checkedAt:snapshot.checkedAt,source:source ? {asset,checkedAt:source.checkedAt,source:source.source,
         latest:source.candles.at(-1),candles:source.candles}:null,hasNext:catalog.hasNext,
         rows:live.map(m=>({market:m,boundary:boundaryFacts(m.model!,source?.candles??[],now)}))});
     }
@@ -209,10 +230,7 @@ export async function terminalApi(url: URL) {
       const eventIds=[...new Set(refs.map(ref=>ref.split('/')[0]))];
       if(eventIds.length>3)return respond({error:'Choose at most three events per monitor request.'},400);
       const now=Date.now();
-      const [events, recent]=await Promise.all([
-        Promise.all(eventIds.map(async id=>[id,await read('/events/'+id).catch(()=>null)] as const)),
-        sourceSnapshot().catch(()=>null),
-      ]);
+      const events=await Promise.all(eventIds.map(async id=>[id,await read('/events/'+id).catch(()=>null)] as const));
       const byId=new Map(events);
       const rows=await Promise.all(refs.map(async ref=>{
         const [eventId,marketId]=ref.split('/');
@@ -223,13 +241,11 @@ export async function terminalApi(url: URL) {
         if(!market)return {ref,error:'Contract unavailable in the Jupiter event'};
         const {model,cutoff}=market;
         if(!model||!cutoff)return {ref,market,checkedAt:snapshot!.checkedAt};
-        const beforeCutoff=(recent?.candles??[]).filter(c=>c.closeTime<cutoff);
         const settled=now>=cutoff;
-        const historical=settled && beforeCutoff.at(-1)?.closeTime!==cutoff-1
-          ? await sourceSnapshot(cutoff,'3').catch(()=>null) : null;
-        const observations=historical?.candles??beforeCutoff;
+        const source=await sourceSnapshot(model.asset,settled?cutoff:undefined,settled?'3':'121').catch(()=>null);
+        const observations=(source?.candles??[]).filter(c=>c.closeTime<cutoff);
         return {ref,market,checkedAt:snapshot!.checkedAt,boundary:boundaryFacts(model,observations,now),
-          source:(historical??recent)?.source,verification:verificationState(model,cutoff,observations,market.result,now)};
+          source:source?.source,verification:verificationState(model,cutoff,observations,market.result,now)};
       }));
       return respond({rows});
     }
@@ -242,7 +258,7 @@ export async function terminalApi(url: URL) {
       else if (categories.includes(category)) upstream.set('category', category);
       if (!query && (category === 'crypto' || !category) && params.get('supported') === '1') {
         upstream.set('category','crypto');
-        upstream.set('subcategory','sol');
+        upstream.set('subcategory',selectedAsset.toLowerCase());
       }
       const snap = await read((query ? '/events/search?' : '/events?') + upstream.toString());
       const data = record(snap.data);
@@ -301,10 +317,10 @@ export async function terminalApi(url: URL) {
         return respond(simulate(market.model, market.cutoff, params.get('price') ?? '', Number(params.get('offset'))));
       }
       const settled = Date.now() >= market.cutoff;
-      const snap=await sourceSnapshot(settled?market.cutoff:undefined,settled?'31':'121');
+      const snap=await sourceSnapshot(market.model.asset,settled?market.cutoff:undefined,settled?'31':'121');
       const independent=settled?evaluateRule(snap.candles,market.cutoff,market.model,market.result||null):null;
       return respond({checkedAt:snap.checkedAt,candle:settled?snap.candles.find(c=>c.closeTime===market.cutoff!-1):snap.candles.at(-1),
-        settled,independent,candles:snap.candles,source:snap.source});
+        asset:snap.asset,settled,independent,candles:snap.candles,source:snap.source});
     }
     return respond({error: 'Unknown market request.'}, 400);
   } catch (error) {

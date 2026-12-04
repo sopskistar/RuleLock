@@ -1,3 +1,4 @@
+import {assetOptions} from './terminal-page.ts';
 import evidence from '../evidence/sol-noon.json' with {type: 'json'};
 import {evaluate} from './rule.ts';
 
@@ -45,25 +46,26 @@ export function renderPage(replay: boolean) {
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/app-180.png">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/home-proof.css"><link rel="stylesheet" href="/acceptance.css"><script type="module" src="/intelligence.js"></script><script defer src="/client.js"></script></head>
 <body class="${replay ? '' : 'home'}"><a class="skip" href="#content">Skip to content</a>
-<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="/#live-markets">Live markets</a><a href="/#testing-guide">Testing guide</a></nav></header>
+<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/cases">Verified Cases</a><a href="/#live-markets">Live markets</a><a href="/#testing-guide">Testing guide</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">See what pays before you trade on Jupiter.</p>
 <div class="link-row"><a class="button primary" href="/markets">Explore markets <span aria-hidden="true">→</span></a><a class="hero-secondary" href="/replay#case">Replay a real SOL market</a></div><div class="link-row terminal-shortcuts"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a></div></div>
 <aside class="hero-proof" aria-label="Two verified settlements"><p>Binance SOL/USDT · Nov 30, noon ET</p><strong>$70.91</strong>
 <div><span>Strict $75 threshold</span><b class="hero-no">NO</b></div>
 <div><span>$70–$80 bracket</span><b class="hero-yes">YES</b></div>
-<a href="/cases">Inspect both outcomes <span aria-hidden="true">↗</span></a></aside>
+<a href="/cases">Open Verified Cases <span aria-hidden="true">↗</span></a></aside>
 <aside class="dispatch"><p class="tag">Why RuleLock exists</p><p>Reuters reported that traders sued Kalshi after a leader-leaving-office market’s treatment of death was disputed. Kalshi said its rules were clear and that it reimbursed fees and net losses.</p><a href="${reuters}">Reuters, March 2026</a></aside>
 </section>`}
 </div>
 <main id="content" class="shell">
 ${replay ? '' : `<section id="live-markets" class="home-live" aria-labelledby="home-live-title">
-<div class="live-heading"><div><h2 id="home-live-title">Live SOL markets</h2><p>Open a contract to see its decisive Binance minute and payout rule.</p></div><a class="button" href="/markets">All supported markets</a></div>
+<div class="live-heading"><div><h2 id="home-live-title">Live prediction markets</h2><p>Open a contract to see its decisive Binance minute and payout rule.</p></div><a class="button" href="/markets">All supported markets</a></div>
+<label class="home-asset">Settlement asset<select id="settlement-asset">${assetOptions()}</select></label>
 <p id="home-live-status" role="status">Checking Jupiter and Binance…</p><div id="home-live-rows"></div>
 </section>
 <section id="testing-guide" class="tester-guide" aria-labelledby="test-title"><h2 id="test-title">Test RuleLock in your browser</h2>
-<p>You can complete this walkthrough with a browser. It takes about five minutes. No wallet or funds are needed.</p>
-<ol><li><a href="#live-markets">Open a live SOL contract</a> and read what makes YES and NO pay.</li><li><a href="/compare">Compare two contracts</a> with the same cutoff and change the hypothetical close.</li><li>Try <strong>Calculate scenario</strong> on a contract, then choose <strong>Save to watchlist</strong> and <a href="/watchlist">reopen it</a>.</li><li><a href="/cases">Verify the recorded outcomes</a> using the original market rules and Binance candle.</li></ol>
+<p>You can complete this walkthrough with a browser. It takes about five minutes. No account, wallet, funds, or installation are needed.</p>
+<ol><li><a href="#live-markets">Open a live contract</a> and read what makes YES and NO pay. Choose <strong>Try a scenario</strong>, enter a close, and select <strong>Apply scenario</strong>.</li><li><a href="/compare">Compare two contracts</a> with the same cutoff and change the hypothetical close.</li><li>Choose <strong>Save to watchlist</strong> on a listing or contract, then <a href="/watchlist">reopen your Watchlist</a>.</li><li><a href="/radar">Open Settlement Radar</a> to find contracts near their payout boundaries.</li><li><a href="/cases">Verify the recorded outcomes</a> using the original market rules and Binance candle.</li></ol>
 <p>You can open Jupiter to confirm the contract title and strike. Stop at the market screen.</p>
 </section>`}
 

@@ -4,8 +4,8 @@ export const observationMaxAge = 120_000;
 export const binanceHost = 'https://data-api.binance.vision';
 const minute = 60_000;
 
-export function candlePath(limit: string, cutoff?: number) {
-  return '/api/v3/klines?' + new URLSearchParams({symbol:'SOLUSDT', interval:'1m', limit,
+export function candlePath(limit: string, cutoff?: number, asset = 'SOL') {
+  return '/api/v3/klines?' + new URLSearchParams({symbol:asset+'USDT', interval:'1m', limit,
     ...(cutoff ? {endTime:String(cutoff-1)} : {})});
 }
 
@@ -54,10 +54,10 @@ export function boundaryFacts(rule: SettlementRule, candles: readonly Candle[], 
     crossings};
 }
 
-export function compatible(markets: readonly {cutoff:number|null; model:(SettlementRule & {source:string})|null}[]) {
+export function compatible(markets: readonly {cutoff:number|null; model:(SettlementRule & {source:string;asset?:string})|null}[]) {
   const first=markets[0];
   return markets.length>=2 && first?.model && first.cutoff
-    ? markets.every(m=>m.cutoff===first.cutoff && m.model?.source===first.model?.source)
+    ? markets.every(m=>m.cutoff===first.cutoff && m.model?.source===first.model?.source && m.model?.asset===first.model?.asset)
     : false;
 }
 

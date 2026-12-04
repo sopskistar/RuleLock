@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import original from '../evidence/sol-noon.json' with {type: 'json'};
 import bracket from '../evidence/sol-noon-bracket.json' with {type: 'json'};
+import assetEvidence from '../evidence/asset-noon-2026-12-04.json' with {type: 'json'};
 import {settlementModel, simulate} from '../src/terminal.ts';
 import {evaluateRule} from '../src/rule.ts';
 
@@ -31,4 +32,19 @@ test('only exact inspected text and numeric contract shapes are eligible for the
   assert.equal(settlementModel(bracket.slug, '80-70', bracket.rulesPrimary, ''), null);
   assert.equal(settlementModel(bracket.slug, bracket.title, bracket.rulesPrimary+' exception', ''), null);
   assert.equal(settlementModel(bracket.slug, bracket.title, bracket.rulesPrimary, 'alternate feed'), null);
+});
+
+test('verified BTC, ETH and XRP rules use their own exact noon candle and reject inconsistent cutoffs', () => {
+  for (const {asset,cutoff,candle,cases} of assetEvidence) {
+    for (const entry of cases) {
+      const slug = entry.original.split('/').at(-1)!;
+      const model = settlementModel(slug,entry.title,entry.rules,'',cutoff);
+      assert.ok(model);
+      assert.equal(model.asset,asset);
+      assert.equal(evaluateRule([candle],cutoff,model,entry.result).state,'match');
+      assert.equal(settlementModel(slug,entry.title,entry.rules,'',cutoff+60_000),null);
+      assert.equal(settlementModel(slug,entry.title,entry.rules,'',cutoff+86_400_000),null);
+      assert.equal(settlementModel(slug,entry.title,entry.rules.replace(asset+'/USDT','SOL/USDT'),'',cutoff),null);
+    }
+  }
 });

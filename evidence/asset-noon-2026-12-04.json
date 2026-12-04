@@ -1,0 +1,152 @@
+[
+  {
+    "asset": "BTC",
+    "cutoff": 1796403600000,
+    "candle": {
+      "openTime": 1796403540000,
+      "open": "50811.35000000",
+      "high": "50811.35000000",
+      "low": "50677.00000000",
+      "close": "50698.72000000",
+      "closeTime": 1796403599999
+    },
+    "source": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1&endTime=1796403599999",
+    "totals": {
+      "threshold": 11,
+      "bracket": 9
+    },
+    "cases": [
+      {
+        "marketId": "POLY-7397543",
+        "eventId": "POLY-1468888",
+        "title": "54,000",
+        "rules": "This market will resolve to \"Yes\" if the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+        "result": "no",
+        "model": {
+          "type": "threshold",
+          "strike": "54000",
+          "source": "Binance BTC/USDT · 1m close",
+          "asset": "BTC"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468888/markets/POLY-7397543",
+        "original": "https://polymarket.com/event/bitcoin-above-on-december-4-2026"
+      },
+      {
+        "marketId": "POLY-7397517",
+        "eventId": "POLY-1468887",
+        "title": "50,000-52,000",
+        "rules": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.",
+        "result": "yes",
+        "model": {
+          "type": "bracket",
+          "lower": "50000",
+          "upper": "52000",
+          "source": "Binance BTC/USDT · 1m close",
+          "asset": "BTC"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468887/markets/POLY-7397517",
+        "original": "https://polymarket.com/event/bitcoin-price-on-december-4-2026"
+      }
+    ]
+  },
+  {
+    "asset": "ETH",
+    "cutoff": 1796403600000,
+    "candle": {
+      "openTime": 1796403540000,
+      "open": "1558.25000000",
+      "high": "1558.25000000",
+      "low": "1555.28000000",
+      "close": "1555.81000000",
+      "closeTime": 1796403599999
+    },
+    "source": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&limit=1&endTime=1796403599999",
+    "totals": {
+      "threshold": 11,
+      "bracket": 9
+    },
+    "cases": [
+      {
+        "marketId": "POLY-7397530",
+        "eventId": "POLY-1468886",
+        "title": "1,800",
+        "rules": "This market will resolve to \"Yes\" if the Binance 1 minute candle for ETH/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the ETH/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/ETH_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance ETH/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+        "result": "no",
+        "model": {
+          "type": "threshold",
+          "strike": "1800",
+          "source": "Binance ETH/USDT · 1m close",
+          "asset": "ETH"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468886/markets/POLY-7397530",
+        "original": "https://polymarket.com/event/ethereum-above-on-december-4-2026"
+      },
+      {
+        "marketId": "POLY-7397549",
+        "eventId": "POLY-1468889",
+        "title": "1,500-1,600",
+        "rules": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for ETH/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the ETH/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/ETH_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance ETH/USDT, not according to other exchanges or trading pairs.",
+        "result": "yes",
+        "model": {
+          "type": "bracket",
+          "lower": "1500",
+          "upper": "1600",
+          "source": "Binance ETH/USDT · 1m close",
+          "asset": "ETH"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468889/markets/POLY-7397549",
+        "original": "https://polymarket.com/event/ethereum-price-on-december-4-2026"
+      }
+    ]
+  },
+  {
+    "asset": "XRP",
+    "cutoff": 1796403600000,
+    "candle": {
+      "openTime": 1796403540000,
+      "open": "0.80250000",
+      "high": "0.80250000",
+      "low": "0.80080000",
+      "close": "0.80120000",
+      "closeTime": 1796403599999
+    },
+    "source": "https://data-api.binance.vision/api/v3/klines?symbol=XRPUSDT&interval=1m&limit=1&endTime=1796403599999",
+    "totals": {
+      "threshold": 11,
+      "bracket": 9
+    },
+    "cases": [
+      {
+        "marketId": "POLY-7397620",
+        "eventId": "POLY-1468893",
+        "title": "0.90",
+        "rules": "This market will resolve to \"Yes\" if the Binance 1 minute candle for XRP/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the XRP/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/XRP_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance XRP/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+        "result": "no",
+        "model": {
+          "type": "threshold",
+          "strike": "0.90",
+          "source": "Binance XRP/USDT · 1m close",
+          "asset": "XRP"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468893/markets/POLY-7397620",
+        "original": "https://polymarket.com/event/xrp-above-on-december-4-2026"
+      },
+      {
+        "marketId": "POLY-7397627",
+        "eventId": "POLY-1468894",
+        "title": "0.80-0.90",
+        "rules": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for XRP/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the XRP/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/XRP_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance XRP/USDT, not according to other exchanges or trading pairs.",
+        "result": "yes",
+        "model": {
+          "type": "bracket",
+          "lower": "0.80",
+          "upper": "0.90",
+          "source": "Binance XRP/USDT · 1m close",
+          "asset": "XRP"
+        },
+        "primary": "https://api.jup.ag/prediction/v1/events/POLY-1468894/markets/POLY-7397627",
+        "original": "https://polymarket.com/event/xrp-price-on-december-4-2026"
+      }
+    ]
+  }
+]

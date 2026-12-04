@@ -88,3 +88,20 @@ The live market workspace now checks Binance every 15 seconds and Jupiter foreca
 The primary catalog offers SOL rule and proximity filters. Other categories retain the separate Jupiter search experience. Recently settled starts at the latest noon ET cutoff and checks at most two dates. The public Polymarket event-by-slug lookup supplies event IDs only. RuleLock checks the corresponding Jupiter event, exact supported rule, cutoff and binary outcome before listing anything.
 
 For the on-chain investigation, the [Jupiter market API](https://developers.jup.ag/docs/api-reference/prediction/get-event-market) documented the nullable result account. Fresh market records for `POLY-7288637` and `POLY-7288640` returned NO and YES respectively with a blank `marketResultPubkey` and no settlement transaction signature. The Dec 4 threshold event also returned no result account for any of its 11 outcomes. Without a market-bound address or signature, a [Solana account lookup](https://solana.com/developers/docs/rpc/http/getaccountinfo) cannot establish the corresponding settlement. The app continues to label Jupiter’s outcome separately from the independently reproduced Binance payout.
+
+## Continuation baseline and asset evidence
+
+GitHub main matched `cbb8b7e` on Dec 4. The clean local branch held two separate video commits from the earlier release and was preserved. Chromium confirmed that typing 75 on production Comparison changed the result to YES and NO before Apply, and that clicking Apply left the result unchanged without feedback. The listing had zero watch buttons. The original production walkthrough also verified fresh completed Binance candles advancing automatically on both desktop and mobile.
+
+RuleLock now uses the same exact-decimal evaluator for SOL, BTC, ETH and XRP. It accepts the exact verified Binance 1-minute close text for the named trading pair, numeric strikes or finite brackets, no secondary terms, and the noon New York cutoff corresponding to the date in the event slug. Threshold equality pays NO. Brackets include their lower endpoint and exclude their upper endpoint. Comparison requires a shared pair, source and cutoff.
+
+| Asset | Dec 4 Binance noon close | Threshold matches | Finite bracket matches | Open catalog sample |
+| --- | ---: | ---: | ---: | ---: |
+| SOL | Original replay uses $70.91 on Nov 30 | Original replay | Original bracket | 113 |
+| BTC | 50,698.72000000 | 11 | 9 | 140 |
+| ETH | 1,555.81000000 | 11 | 9 | 140 |
+| XRP | 0.80120000 | 11 | 9 | 109 |
+
+The open catalog figures sampled the first 60 Jupiter events per asset near 23:43 UTC on Dec 4. Counts change with the market catalog. For each new asset, all 20 eligible Dec 4 contracts checked against Jupiter matched the exact Binance candle with a close timestamp of 16:59:59.999 UTC. Six examples, original rules and links are [recorded in the fixture](evidence/asset-noon-2026-12-04.json) and can be inspected in Verified Cases. The two original SOL records remain intact.
+
+Sampled DOGE and BNB contracts used window-wide Binance High/Low or Chainlink spot and 60-second TWAP at both endpoints. Those observations and rules require a different evaluation and verification path. The sample did not establish compatible noon threshold or bracket events for DOGE and BNB. Open-ended ranges, High/Low markets, alternative sources, and uninspected rules remain discovery-only. Jupiter reports the official result separately from the independent Binance calculation.

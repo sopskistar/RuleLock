@@ -1,3 +1,6 @@
+import {evaluateClose} from './payout-math.js';
+import {watchItems, watchKey, watchControl} from './watchlist.js';
+
 const $ = id => document.getElementById(id);
 const create = (name, text, className) => {
   const node = document.createElement(name);
@@ -26,22 +29,8 @@ async function request(view, fields, signal) {
   const p = new URLSearchParams({view, ...fields});
   const result = await fetch('/api/terminal?' + p, {signal: AbortSignal.any([AbortSignal.timeout(11000), ...(signal ? [signal] : [])]), cache: 'no-store'});
   const data = await result.json();
-  if (!result.ok) throw new Error(data.error);
+  if (!result.ok) throw Object.assign(new Error(data.error),{status:result.status});
   return data;
-}
-const watchKey = 'rulelock.watchlist.v1';
-function watchItems() {
-  try {
-    const saved=JSON.parse(localStorage.getItem(watchKey) || '[]');
-    return Array.isArray(saved) ? saved.filter(item => item &&
-      /^(?:POLY|KALSHI|BISON)-[A-Za-z0-9-]{1,110}$/.test(item.eventId) &&
-      /^(?:POLY|KALSHI|BISON)-[A-Za-z0-9-]{1,110}$/.test(item.marketId) &&
-      typeof item.eventTitle==='string' && typeof item.title==='string').slice(0,50) : [];
-  } catch { return []; }
-}
-function saveWatch(items) {
-  try { localStorage.setItem(watchKey,JSON.stringify(items)); return true; }
-  catch { return false; }
 }
 function showWatchlist() {
   $('watchlist').hidden=false;
@@ -50,9 +39,14 @@ function showWatchlist() {
     list.replaceChildren();
     const deadlineScore=item=>Number.isFinite(item.cutoff)&&item.cutoff>Date.now()?item.cutoff:Infinity;
     const items=watchItems().sort((a,b)=>deadlineScore(a)-deadlineScore(b));
+    $('watch-refresh').hidden=!items.length;
     if (!items.length) {
-      const empty=create('p','No saved contracts yet. ');
-      empty.append(external('Browse Jupiter markets','/markets'));
+      $('watch-status').textContent='';
+      const empty=section('No saved markets yet');
+      empty.append(create('p','Choose Save to watchlist on any listing or contract page. Saved markets show their cutoffs and available settlement updates.'));
+      const browse=external('Browse live markets','/markets');
+      browse.className='button primary';
+      empty.append(browse);
       list.append(empty);
       return;
     }
@@ -66,14 +60,16 @@ function showWatchlist() {
         time.dataset.cutoff=String(m.cutoff);
         label.append(time);
       }
-      const feedback=create('p');
-      feedback.setAttribute('role','status');
       const monitor=create('div',undefined,'monitor-data');
       monitor.dataset.marketRef=m.eventId+'/'+m.marketId;
-      card.append(label,actionButton('Remove',()=>{
-        if(saveWatch(watchItems().filter(item=>item.marketId!==m.marketId))) render();
-        else feedback.textContent='Unable to update browser storage.';
-      }),monitor,feedback);
+      const toggle=watchControl(m,m.displayTitle||contractTitle(m));
+      toggle.addEventListener('click',()=>{
+        if(!watchItems().some(item=>pathFor(item)===pathFor(m))){
+          render();
+          list.querySelector('.watch-toggle, .button')?.focus();
+        }
+      });
+      card.append(label,toggle,monitor);
       list.append(card);
     }
     updateDeadlines();
@@ -111,7 +107,10 @@ function showExplorer() {
     const controller = new AbortController();
     running = controller;
     const filters = Object.fromEntries(new FormData(form));
-    const route = new URLSearchParams({...filters, start: String(start)});
+    const picker=$('settlement-asset');
+    const desiredAsset=query.get('asset');
+    const asset=[...picker.options].some(option=>option.value===desiredAsset)?desiredAsset:picker.value;
+    const route = new URLSearchParams({...filters, asset, start: String(start)});
     if (filters.supported) route.set('supported','1');
     route.set('scope','all');
     history.replaceState(null,'','/markets?' + route);
@@ -121,7 +120,7 @@ function showExplorer() {
     $('explorer-status').textContent = 'Checking Jupiter…';
     $('market-rows').setAttribute('aria-busy','true');
     try {
-      const data = await request('list', {q: filters.q, category: filters.category, start: String(start), supported: filters.supported ? '1' : ''}, controller.signal);
+      const data = await request('list', {q: filters.q, category: filters.category, asset, start: String(start), supported: filters.supported ? '1' : ''}, controller.signal);
       const matches = data.markets.filter(m => (!filters.status || marketStatus(m) === filters.status) &&
         (!filters.supported || m.model));
       for (const market of matches) {
@@ -132,7 +131,8 @@ function showExplorer() {
         const link = create('a', contractTitle(market));
         link.href = pathFor(market);
         title.append(link, create('small', [market.category, marketStatus(market)].join(' / ')),
-          create('small',market.model ? 'Evaluator supported' : 'Rules only',market.model ? 'supported-tag' : undefined));
+          create('small',market.model ? 'Evaluator supported' : 'Rules only',market.model ? 'supported-tag' : undefined),
+          watchControl(market,contractTitle(market)));
         const current = isFresh(data.checkedAt) && marketStatus(market) === 'open';
         const metrics = [
           [current ? cents(market.yes) + ' / ' + cents(market.no) : '—','YES / NO','numeric market-quote'],
@@ -294,7 +294,7 @@ function simulator(m) {
   const box = section('Settlement scenario');
   box.classList.add('settlement-lab');
   box.id='settlement-scenario';
-  box.append(create('p','Change the close or its minute to see which side would pay.'));
+  const instructions=create('p','Enter a hypothetical '+m.model.asset+'/USDT close to see which side would pay.');
   const sources=create('div',undefined,'settlement-sources');
   const sourceTime=create('p','Decisive minute ends '+when(m.cutoff));
   const observed=create('p','Binance observation not loaded.');
@@ -305,7 +305,7 @@ function simulator(m) {
   box.append(sources,map,legend);
   const form = create('form',undefined,'scenario-form');
   const priceLabel=create('label','Hypothetical close (USDT)');
-  const price=create('input'); price.name='price'; price.inputMode='decimal'; price.required=true; price.maxLength=21;
+  const price=create('input'); price.name='price'; price.inputMode='decimal'; price.autocomplete='off'; price.maxLength=21;
   price.value=m.model.type==='threshold' ? m.model.strike : m.model.lower;
   priceLabel.append(price);
   const boundaries=m.model.type==='threshold'?[m.model.strike]:[m.model.lower,m.model.upper];
@@ -316,14 +316,15 @@ function simulator(m) {
     const option=create('option',label);option.value=value;window.append(option);
   }
   windowLabel.append(window);
-  const run=create('button','Calculate scenario','button primary');
-  const result=create('output',undefined,'scenario-result');
+  const run=create('button','Apply scenario','button primary');
+  const result=create('output','Enter a close and apply the scenario.','scenario-result');
+  result.id='scenario-result';
+  price.setAttribute('aria-describedby',result.id);
   result.setAttribute('role','status');
   form.append(priceLabel,windowLabel,run);
   const presets=create('div',undefined,'scenario-presets');
   for(const boundary of boundaries) {
     presets.append(actionButton('Test $'+boundary,()=>{
-      if(run.disabled)return;
       price.value=boundary;window.value='0';draw();form.requestSubmit();
     }));
   }
@@ -352,25 +353,40 @@ function simulator(m) {
     );
     map.setAttribute('aria-label',labels+(actual===null?'':' · Observed close '+observation.candle.close+' USDT'));
   }
-  function changed() { result.textContent='';delete result.dataset.outcome;draw(); }
+  function changed() {
+    price.removeAttribute('aria-invalid');
+    if(result.dataset.outcome) result.textContent='Scenario changed. Apply to update the payout.';
+    delete result.dataset.outcome;
+    box.dispatchEvent(new CustomEvent('rulelock:scenario',{detail:null}));
+    draw();
+  }
   price.addEventListener('input',changed);
   window.addEventListener('change',changed);
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();run.disabled=true;delete result.dataset.outcome;result.textContent='Evaluating…';
-    const input=price.value.trim();const offset=window.value;
-    try {
-      const answer=await request('simulate',{event:m.eventId,market:m.marketId,price:input,offset});
-      if(input!==price.value.trim()||offset!==window.value)return;
-      if(answer.result) result.dataset.outcome=answer.result;
-      result.textContent=answer.result ? 'Simulated payout: '+answer.result.toUpperCase() :
-        answer.state==='missing' ? 'This observation is outside the decisive minute. No outcome can be calculated from it.' :
-        'Enter a non-negative decimal with up to eight decimal places.';
-    } catch(error) { result.textContent=error.message; }
-    finally { run.disabled=false; }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const input=price.value.trim();
+    const outcome=evaluateClose(m.model,input);
+    delete result.dataset.outcome;
+    price.setAttribute('aria-invalid',String(!outcome));
+    if(!outcome){
+      result.textContent='Enter a non-negative close with up to 12 whole digits and eight decimal places, such as '+boundaries[0]+'.';
+      price.focus();
+    }else if(window.value!=='0'){
+      result.textContent='This observation is outside the decisive minute. No payout can be calculated.';
+    }else{
+      result.dataset.outcome=outcome;
+      result.textContent='Simulated payout: '+outcome.toUpperCase()+' for a '+input+' USDT close in the decisive minute.';
+    }
+    box.dispatchEvent(new CustomEvent('rulelock:scenario',{detail:outcome&&window.value==='0'?Number(input):null}));
   });
-  box.append(form,presets,result);
+  box.querySelector('h2').after(instructions,form,result,presets);
   draw();
-  return {box,updateObservation(value) {
+  return {box,disable(reason) {
+    for(const control of box.querySelectorAll('input,select,button'))control.disabled=true;
+    delete result.dataset.outcome;
+    result.textContent=reason;
+    box.dispatchEvent(new CustomEvent('rulelock:scenario',{detail:null}));
+  },updateObservation(value) {
     observation=value;
     observed.textContent=value.candle ? (value.settled?'Decisive close ':'Latest completed Binance close ')+
       value.candle.close+' USDT · '+when(value.candle.closeTime) : 'No qualifying Binance observation returned.';
@@ -442,23 +458,8 @@ async function showMarket(event, market) {
     document.title = contractTitle(m) + ' | RuleLock';
     const heading = create('div',undefined,'terminal-lead');
     heading.append(create('h1',contractTitle(m)),create('p', [m.provider,m.marketId].filter(Boolean).join(' / ')));
-    const saveStatus=create('p',undefined,'watch-status');
-    saveStatus.setAttribute('role','status');
-    const saved=()=>watchItems().some(item=>item.marketId===m.marketId);
-    const save=actionButton(saved()?'Remove from watchlist':'Save to watchlist',()=>{
-      const items=watchItems();
-      const wasSaved=saved();
-      if(!wasSaved && items.length>=50) { saveStatus.textContent='Watchlist holds up to 50 markets.';return; }
-      const next=wasSaved?items.filter(item=>item.marketId!==m.marketId):
-        [...items,{eventId:m.eventId,marketId:m.marketId,eventTitle:m.eventTitle,title:m.title,displayTitle:contractTitle(m),cutoff:m.cutoff}];
-      if(!saveWatch(next)) { saveStatus.textContent='Browser storage is unavailable.';return; }
-      save.textContent=wasSaved?'Save to watchlist':'Remove from watchlist';
-      save.setAttribute('aria-pressed',String(!wasSaved));
-      saveStatus.textContent=wasSaved?'Removed from this browser’s watchlist.':'Saved in this browser.';
-    });
-    save.setAttribute('aria-pressed',String(saved()));
     const watchControls=create('div',undefined,'watch-controls');
-    watchControls.append(save,external('View watchlist','/watchlist'),saveStatus);
+    watchControls.append(watchControl(m,contractTitle(m)),external('View watchlist','/watchlist'));
     heading.append(watchControls);
     const grid = create('div',undefined,'workspace-grid');
     const chart = section('YES forecast');
@@ -511,14 +512,22 @@ async function showMarket(event, market) {
       refreshBusy=true;refresh.disabled=true;
       try {
         const next=await request('market',{event,market});
-        if(next.market.rules!==m.rules || next.market.secondary!==m.secondary || next.market.cutoff!==m.cutoff ||
-           next.market.title!==m.title || next.market.status!==m.status || next.market.result!==m.result) {
+        const termsChanged=next.market.rules!==m.rules || next.market.secondary!==m.secondary ||
+          next.market.cutoff!==m.cutoff || next.market.title!==m.title;
+        if(termsChanged)scenario?.disable('The contract terms changed. Reload to run a scenario with the current terms.');
+        if(termsChanged || next.market.status!==m.status || next.market.result!==m.result) {
           refreshState='Contract changed. Reload this page for the current terms.';
           quotesSnapshot={...data,checkedAt:0};
         } else {
           quotesSnapshot=next;refreshState='';
         }
-      } catch(error) { refreshState=error.message; }
+      } catch(error) {
+        refreshState=error.message;
+        if(error.status===404){
+          quotesSnapshot={...data,checkedAt:0};
+          scenario?.disable('This contract is unavailable from Jupiter. Return to Markets to choose another.');
+        }
+      }
       finally { refreshBusy=false;refresh.disabled=false;tick(); }
     }
     const refresh=actionButton('Refresh market check',refreshQuotes);
@@ -559,16 +568,22 @@ async function showMarket(event, market) {
     const scenario=m.model ? simulator(m) : null;
     const evidencePanel=section('Settlement evidence');
     const sourcePanel=create('div',undefined,'source-workspace');
+    let applyHypothetical, hypothetical=null;
+    scenario?.box.addEventListener('rulelock:scenario',event=>{
+      hypothetical=event.detail;
+      applyHypothetical?.(hypothetical);
+    });
     if(scenario) observedData(evidencePanel,m,answer=>{
       scenario.updateObservation(answer);
       import('/settlement-chart.js').then(({settlementChart})=>{
-        settlementChart(sourcePanel,{candles:answer.candles,markets:[m],cutoff:m.cutoff,checkedAt:answer.checkedAt,live:!answer.settled,interval:15});
+        applyHypothetical=settlementChart(sourcePanel,{candles:answer.candles,markets:[m],cutoff:m.cutoff,checkedAt:answer.checkedAt,live:!answer.settled,interval:15});
+        applyHypothetical(hypothetical);
       });
     },()=>{
       sourcePanel.chartResize?.abort();
       sourcePanel.textContent='Binance candles unavailable. Use Check Binance evidence to retry.';
     });
-    else evidencePanel.append(create('p','Independent source observations are unavailable for this rule.'));
+    else evidencePanel.append(create('p','Scenario simulation and independent source observations are unavailable for this rule. Read the published terms below.'));
     const chartStack=create('div',undefined,'market-chart-stack');
     if(scenario){
       sourcePanel.textContent='Checking Binance settlement candles…';
@@ -591,7 +606,7 @@ async function showMarket(event, market) {
     if(scenario) {
       content.append(scenario.box);
       watchControls.append(external('Try a scenario','#settlement-scenario'));
-      if(m.status==='open' && m.cutoff>Date.now()) watchControls.append(external('Compare this contract','/compare?cutoff='+m.cutoff+'&contract='+encodeURIComponent(m.eventId+'/'+m.marketId)));
+      if(m.status==='open' && m.cutoff>Date.now()) watchControls.append(external('Compare this contract','/compare?asset='+m.model.asset+'&cutoff='+m.cutoff+'&contract='+encodeURIComponent(m.eventId+'/'+m.marketId)));
     }
     if(marketStatus(m)==='open') content.append(liquidityPanel(m));
     content.append(evidencePanel,rules);

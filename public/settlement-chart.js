@@ -18,7 +18,8 @@ function vector(tag,attributes,text){
 const boundaries=model=>model.type==='threshold'?[Number(model.strike)]:[Number(model.lower),Number(model.upper)];
 const money=value=>'$'+format.format(value);
 
-export function settlementChart(target, {candles, markets=[], compact=false, cutoff, checkedAt, live=false, interval=20}) {
+export function settlementChart(target, {candles, markets=[], compact=false, cutoff, checkedAt, live=false, interval=20, asset=markets[0]?.model?.asset??'SOL'}) {
+  const pair=asset+'/USDT';
   target.chartResize?.abort();
   const previousRange=target.querySelector('[data-range]')?.value ?? '30';
   const previouslyFocused=target.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):'';
@@ -44,7 +45,7 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
   const earlier=element('button','Earlier','button');
   const later=element('button','Later','button');
   controls.append(scale,earlier,later);
-  const name=element(compact?'p':'h2',compact?'SOL/USDT · 1m':'SOL/USDT settlement source');
+  const name=element(compact?'p':'h2',compact?pair+' · 1m':pair+' settlement source');
   const select=element('select');
   select.setAttribute('aria-label','Settlement chart range'); select.dataset.range='true';
   controls.prepend(select);
@@ -120,12 +121,16 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     width=Math.max(245,svg.clientWidth||target.clientWidth||500);
     const height=compact?112:260;
     const top=14, bottom=height-29;
-    right=width-61;plotWidth=right-10;
     const levels=markets.flatMap(({model})=>boundaries(model));
     const included=shown.flatMap(c=>[Number(c.low),Number(c.high)]);
     if(!compact&&scale.value==='boundary'){included.push(...levels);if(hypothetical!==null)included.push(hypothetical);}
-    const low=Math.min(...included),high=Math.max(...included),pad=Math.max(.02,(high-low)*.075);
-    const y=price=>bottom-(price-low+pad)/(high-low+2*pad)*(bottom-top);
+    const low=Math.min(...included),high=Math.max(...included);
+    const pad=Math.max(low*.00005,(high-low)*.075,.00000001);
+    const floor=Math.max(0,low-pad), ceiling=high+pad;
+    const axisWidth=Math.max(money(floor).length,money(ceiling).length)*7+12;
+    right=width-axisWidth;
+    plotWidth=right-10;
+    const y=price=>bottom-(price-floor)/(ceiling-floor)*(bottom-top);
     yPrice=y;
     const visible=value=>y(value)>=top&&y(value)<=bottom;
     const outside=levels.filter(level=>!visible(level)).length+(hypothetical!==null&&!visible(hypothetical)?1:0);
@@ -134,9 +139,9 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     svg.setAttribute('viewBox','0 0 '+width+' '+height);
     svg.replaceChildren();
     for(let i=0;i<(compact?3:5);i++){
-      const price=low-pad+(high-low+2*pad)*i/(compact?2:4);
+      const price=floor+(ceiling-floor)*i/(compact?2:4);
       svg.append(vector('line',{x1:10,x2:right,y1:y(price),y2:y(price),class:'candle-grid'}),
-        vector('text',{x:right+7,y:y(price)+4,class:'candle-axis'},money(price)));
+        vector('text',{x:width-3,y:y(price)+4,'text-anchor':'end',class:'candle-axis'},money(price)));
     }
     markets.forEach(({model},index)=>{
       const [lower,upper]=boundaries(model);
@@ -161,7 +166,7 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
       vector('text',{x:right,y:height-6,'text-anchor':'end',class:'candle-axis'},shortTime.format(last.closeTime)+' ET'));
     if(!compact){
       const label=decisive?'Decisive candle marked':cutoff?'Cutoff '+fullTime.format(cutoff)+' ET · outside shown history':'Binance completed minute candles';
-      svg.setAttribute('aria-label','Binance SOL/USDT candlesticks. '+label);
+      svg.setAttribute('aria-label','Binance '+pair+' candlesticks. '+label);
       const mark=header.querySelector('.candle-cutoff')??element('p',null,'candle-cutoff');
       mark.textContent=label;
       if(!mark.isConnected)header.append(mark);

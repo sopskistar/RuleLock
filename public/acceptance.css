@@ -5,6 +5,10 @@
   --acceptance-up:#a1e4be;
   --acceptance-down:#ffaaa7;
   --acceptance-panel:#15212c;
+  --acceptance-control:#fffdf4;
+  --acceptance-control-ink:#172032;
+  --acceptance-control-edge:#697386;
+  --acceptance-star:#536d00;
 }
 .home-live { margin-block:32px; border-block:1px solid var(--acceptance-rule); padding-block:24px; }
 .live-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
@@ -45,4 +49,30 @@
   .home .mast header { flex-wrap:wrap; gap:8px; padding-block:12px; }
   .home .mast header nav { width:100%; flex-wrap:wrap; gap:4px 16px; }
   .home .mast header nav a { display:inline-flex; align-items:center; min-height:32px; font-size:.84rem; }
+}
+
+.watch-toggle { display:inline-flex; align-items:center; gap:.45rem; width:fit-content; min-height:44px; }
+.watch-toggle svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; flex:none; }
+.watch-toggle[aria-pressed=true] svg { color:var(--desk-accent,var(--acceptance-star)); fill:currentColor; }
+.market-table .watch-toggle { margin-top:.45rem; font-size:.79rem; }
+#save-feedback:not(:empty) {
+  position:fixed; inset:auto 1rem 1rem auto; z-index:10; max-width:min(28rem,calc(100% - 2rem));
+  padding:.8rem 1rem; background:var(--acceptance-panel); color:var(--paper); border:1px solid var(--acceptance-control-edge); border-radius:.5rem;
+  pointer-events:none;
+}
+.scenario-result { min-height:1.5em; }
+.scenario-form input[aria-invalid=true], #compare-price[aria-invalid=true] { outline:2px solid var(--terminal-down); }
+.workspace-nav nav a { text-align:center; }
+
+.home-asset { display:flex; gap:.75rem; align-items:center; margin-block:.75rem; width:fit-content; }
+.home-asset select { color:var(--acceptance-control-ink); background:var(--acceptance-control); min-height:44px; border:1px solid var(--acceptance-control-edge); border-radius:.35rem; padding-inline:.6rem; }
+.asset-toolbar { margin-bottom:.75rem; }
+@media(min-width:901px) {
+  .workspace-nav nav a { text-align:left; }
+  .market-desk .source-board { grid-template-columns:minmax(175px,.62fr) minmax(0,1.4fr); }
+}
+@media(max-width:540px) {
+  .market-desk .source-board { grid-template-columns:minmax(0,1fr); }
+  .source-board #desk-mini-chart { grid-column:1; grid-row:auto; }
+  .desk-price { font-size:1.75rem; }
 }
