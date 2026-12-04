@@ -1,3 +1,6 @@
+import {evaluateClose} from '../public/payout-math.js';
+export {decimalUnits} from '../public/payout-math.js';
+
 export type Candle = {
   openTime: number;
   closeTime: number;
@@ -6,12 +9,6 @@ export type Candle = {
   high: string;
   low: string;
 };
-
-export function decimalUnits(value: string): bigint {
-  if (!/^\d{1,12}(\.\d{1,8})?$/.test(value)) throw new Error('Invalid source precision');
-  const [whole, fraction = ''] = value.split('.');
-  return BigInt(whole + fraction.padEnd(8, '0'));
-}
 
 export type SettlementRule = {type: 'threshold'; strike: string} | {type: 'bracket'; lower: string; upper: string};
 
@@ -28,19 +25,7 @@ export function evaluateRule(candles: readonly Candle[], cutoff: number, rule: S
   }
 
   const [candle] = matching;
-  let result: 'yes' | 'no';
-  try {
-    const close = decimalUnits(candle.close);
-    if (rule.type === 'threshold') {
-      result = close > decimalUnits(rule.strike) ? 'yes' : 'no';
-    } else {
-      const lower = decimalUnits(rule.lower);
-      const upper = decimalUnits(rule.upper);
-      if (lower >= upper) return {state: 'invalid'} as const;
-      result = close >= lower && close < upper ? 'yes' : 'no';
-    }
-  } catch {
-    return {state: 'invalid'} as const;
-  }
+  const result = evaluateClose(rule,candle.close);
+  if(!result) return {state: 'invalid'} as const;
   return {state: reported === null ? 'unchecked' : reported === result ? 'match' : 'mismatch', candle, result} as const;
 }

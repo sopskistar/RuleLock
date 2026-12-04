@@ -175,7 +175,7 @@ export async function terminalApi(url: URL) {
           scenario:input?simulate(m.model!,m.cutoff!,input,0).result:null}))});
       }
       return respond({checkedAt:snapshot.checkedAt,source:source ? {checkedAt:source.checkedAt,source:source.source,
-        latest:source.candles.at(-1)}:null,hasNext:catalog.hasNext,
+        latest:source.candles.at(-1),candles:source.candles}:null,hasNext:catalog.hasNext,
         rows:live.map(m=>({market:m,boundary:boundaryFacts(m.model!,source?.candles??[],now)}))});
     }
     if (action === 'monitor') {
@@ -237,6 +237,19 @@ export async function terminalApi(url: URL) {
         item ? [{marketId:item.marketId,eventId:item.eventId,title:item.title}] : []) : [];
       return market ? respond({checkedAt: snap.checkedAt, market, related}) : respond({error: 'Market unavailable in this event.'}, 404);
     }
+    if (action === 'orderbook' && idPattern.test(marketId)) {
+      const snap = await read('/orderbook/' + marketId);
+      const data = record(snap.data);
+      if (!Array.isArray(data.yes_dollars) || !Array.isArray(data.no_dollars)) throw new UpstreamError(502);
+      const bids = (values: unknown[]) => values.flatMap(value => {
+        if (!Array.isArray(value) || value.length !== 2) return [];
+        const [price, quantity] = value;
+        if (typeof price !== 'string' || !/^(?:0\.\d{1,8}|0|1(?:\.0{1,8})?)$/.test(price) ||
+          typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity <= 0) return [];
+        return [{price,quantity}];
+      }).sort((a,b) => Number(b.price) - Number(a.price)).slice(0,5);
+      return respond({checkedAt:snap.checkedAt,yes:bids(data.yes_dollars),no:bids(data.no_dollars)});
+    }
     if (action === 'chart' && idPattern.test(eventId) && idPattern.test(marketId)) {
       const snap = await read('/forecast?marketId=' + marketId, 60_000);
       const history = record(snap.data).forecast_history;
@@ -262,10 +275,10 @@ export async function terminalApi(url: URL) {
         return respond(simulate(market.model, market.cutoff, params.get('price') ?? '', Number(params.get('offset'))));
       }
       const settled = Date.now() >= market.cutoff;
-      const snap=await sourceSnapshot(settled?market.cutoff:undefined,'3');
+      const snap=await sourceSnapshot(settled?market.cutoff:undefined,settled?'31':'121');
       const independent=settled?evaluateRule(snap.candles,market.cutoff,market.model,market.result||null):null;
       return respond({checkedAt:snap.checkedAt,candle:settled?snap.candles.find(c=>c.closeTime===market.cutoff!-1):snap.candles.at(-1),
-        settled,independent,source:snap.source});
+        settled,independent,candles:snap.candles,source:snap.source});
     }
     return respond({error: 'Unknown market request.'}, 400);
   } catch (error) {

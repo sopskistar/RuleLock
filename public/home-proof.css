@@ -1,0 +1,32 @@
+/* Hallmark: RuleLock settlement research surfaces */
+:root {
+  --proof-line:#344655;
+  --proof-surface:#192732;
+  --proof-ink:#f2f6f9;
+  --proof-muted:#afbfca;
+  --proof-yes:#a6e6be;
+  --proof-no:#ffb4b1;
+}
+.hero {
+  align-items:end;
+  column-gap:clamp(24px,5vw,92px);
+  row-gap:20px;
+}
+.hero h1 { font-size:clamp(2.25rem,5.3vw,5.2rem); letter-spacing:-.04em; }
+.hero .hero-proof { color:var(--proof-ink); padding:16px; align-self:center; border:1px solid var(--proof-line); background:var(--proof-surface); border-radius:9px; }
+.hero-proof > p { color:var(--proof-muted); font-size:.83rem; margin:0; }
+.hero-proof > strong { display:block; color:var(--acid); font:650 clamp(2rem,4.6vw,4rem)/1.2 var(--number); }
+.hero-proof > div { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--proof-line); padding:8px 0; }
+.hero-proof b { font:650 .95rem var(--number); }
+.hero-proof a { font-size:.88rem; }
+.hero-yes { color:var(--proof-yes); }
+.hero-no { color:var(--proof-no); }
+.hero .dispatch { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; padding:8px 0; border:0; border-top:1px solid var(--proof-line); border-radius:0; background:transparent; }
+.hero .dispatch p { margin:0; max-width:72ch; font-size:.85rem; }
+.hero .dispatch a { font-size:.82rem; }
+@media(max-width:650px){
+  .hero .hero-proof { padding:12px; }
+  .hero-proof > div { padding-block:4px; }
+  .hero .dispatch { display:block; }
+}
+.hero h1 { text-wrap:balance; }

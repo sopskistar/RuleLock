@@ -1,3 +1,6 @@
+import {settlementChart} from './settlement-chart.js';
+import {evaluateClose} from './payout-math.js';
+
 const find = id => document.getElementById(id);
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -76,6 +79,26 @@ function refreshTask(button,action,interval=25_000){
   setInterval(()=>{if(!document.hidden)update();},interval);
   return update;
 }
+function boundaryStrip(market,boundary){
+  if(!freshSource(boundary))return null;
+  const close=Number(boundary.close);
+  const limits=market.model.type==='threshold'?[Number(market.model.strike)]:[Number(market.model.lower),Number(market.model.upper)];
+  const min=Math.min(close,...limits);
+  const max=Math.max(close,...limits);
+  const margin=Math.max((max-min)*.12,close*.006,.01);
+  const position=value=>Math.round((value-min+margin)/(max-min+2*margin)*1000)/10+'%';
+  const strip=node('div',undefined,'boundary-strip');
+  strip.setAttribute('role','img');
+  strip.setAttribute('aria-label','Observed '+money(close)+' USDT, payout boundaries '+limits.map(money).join(' and '));
+  for(const edge of limits){
+    const tick=node('span',undefined,'boundary-mark');
+    tick.style.setProperty('--place',position(edge));strip.append(tick);
+  }
+  const marker=node('span',undefined,'boundary-close');
+  marker.style.setProperty('--place',position(close));
+  strip.append(marker);
+  return strip;
+}
 function radar() {
   const controls=find('radar-controls');
   const status=find('intel-status');
@@ -113,6 +136,8 @@ function radar() {
       heading.append(link('Compare at this cutoff','/compare?cutoff='+market.cutoff+'&contract='+encodeURIComponent(ref(market))));
       const numbers=node('div',undefined,'intel-metrics');
       metric('Nearest boundary',boundary&&freshSource(boundary)?money(boundary.nearest.distance)+' USDT · '+boundary.position:'Unavailable or stale',numbers);
+      const strip=boundaryStrip(market,boundary);
+      if(strip)numbers.lastChild.append(strip);
       metric('Decisive cutoff',date(market.cutoff),numbers);
       metric('Last observed movement',boundary?movement(boundary):'Source unavailable',numbers);
       row.append(heading,numbers);
@@ -136,91 +161,11 @@ function radar() {
 const section=document.querySelector('#intel');
 if(section?.dataset.view==='radar') radar();
 
-function sharedChart(target, rows, candles, input) {
-  target.replaceChildren();
-  if (!candles.length) {
-    target.append(node('p','No completed Binance observations available for the chart.'));
-    return;
-  }
-  const colors=['#c9f984','#87ceff','#f8bf80','#e6acff','#f39bb5','#94ede4','#e9ee96','#bfb0ff'];
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 720 246');
-  svg.setAttribute('role','img');
-  svg.setAttribute('aria-label','Observed Binance minute closes with settlement boundaries and hypothetical level');
-  const mark=(tag,attributes,content)=>{
-    const element=document.createElementNS(svg.namespaceURI,tag);
-    for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
-    if(content)element.textContent=content;
-    svg.append(element);
-    return element;
-  };
-  const ranges=rows.map(({market:{model}})=>model.type==='bracket'?[+model.lower,+model.upper]:[+model.strike]);
-  const bounds=[...ranges.flat(),...candles.map(c=>+c.close),...(input?[+input]:[])];
-  const low=Math.min(...bounds), high=Math.max(...bounds), padding=Math.max((high-low)*.1,.05);
-  const y=value=>218-(value-low+padding)/(high-low+2*padding)*200;
-  const start=candles[0].openTime, end=candles.at(-1).openTime;
-  const x=index=>24+600*(candles[index].openTime-start)/Math.max(1,end-start);
-  const line=(y1,y2,color,dash)=>mark('line',{x1:24,x2:624,y1,y2,stroke:color,...(dash?{'stroke-dasharray':dash}:{})});
-  for(let i=0;i<5;i++) {
-    const value=low-padding+(high-low+2*padding)*i/4;
-    line(y(value),y(value),'#2a3649');
-    mark('text',{x:633,y:y(value)+4,fill:'#b9cada','font-size':12},money(value));
-  }
-  ranges.forEach(([lower,upper],index)=>{
-    const color=colors[index];
-    if(upper!==undefined)mark('rect',{x:24,y:y(upper),width:600,height:y(lower)-y(upper),fill:color,opacity:.11});
-    line(y(lower),y(lower),color,'3 4');
-    if(upper!==undefined)line(y(upper),y(upper),color,'3 4');
-  });
-  if(input)line(y(+input),y(+input),'#f9faff','10 5');
-  const observedPath=candles.map((c,i)=>{
-    const command=i>0&&c.openTime-candles[i-1].openTime===60_000?'L':'M';
-    return command+x(i)+','+y(+c.close);
-  }).join(' ');
-  mark('path',{d:observedPath,fill:'none',stroke:'#eff6ff','stroke-width':2.5});
-  const guide=mark('line',{y1:18,y2:218,stroke:'#b9cada','stroke-dasharray':'4 4'});
-  const dot=mark('circle',{r:4,fill:'#eff6ff'});
-  const label=node('label','Explore observed closes');
-  const slider=node('input');
-  slider.type='range';slider.min='0';slider.max=String(candles.length-1);
-  slider.value=String(candles.length-1);
-  label.append(slider);
-  const readout=node('output');
-  function inspect(index){
-    const candle=candles[index];
-    slider.value=String(index);
-    const shown=money(candle.close)+' · '+date(candle.closeTime);
-    slider.setAttribute('aria-valuetext',shown);
-    readout.value=shown;
-    for(const attr of ['x1','x2'])guide.setAttribute(attr,x(index));
-    dot.setAttribute('cx',x(index));
-    dot.setAttribute('cy',y(+candle.close));
-  }
-  slider.addEventListener('input',()=>inspect(+slider.value));
-  svg.addEventListener('pointermove',event=>{
-    const rect=svg.getBoundingClientRect();
-    const fraction=((event.clientX-rect.left)*720/rect.width-24)/600;
-    const targetTime=start+fraction*(end-start);
-    const index=candles.reduce((nearest,c,i)=>Math.abs(c.openTime-targetTime)<Math.abs(candles[nearest].openTime-targetTime)?i:nearest,0);
-    inspect(index);
-  });
-  inspect(candles.length-1);
-  const key=node('ul',undefined,'compare-key');
-  rows.forEach(({market},i)=>{
-    const item=node('li',condition(market.model));
-    item.style.setProperty('--series',colors[i]);key.append(item);
-  });
-  key.append(node('li','Observed closes'));
-  if(input)key.append(node('li','Hypothetical level'));
-  const period=node('p',date(candles[0].closeTime)+' to '+date(candles.at(-1).closeTime),'chart-period');
-  target.append(node('h2','Shared settlement-source chart'),period,svg,key,label,readout);
-}
-
 function comparison(){
   const cutoff=find('compare-cutoff'), selectors=find('compare-contracts'), form=find('compare-scenario');
   const price=find('compare-price'), results=find('compare-results'), chart=find('compare-chart'), status=find('intel-status');
   const query=new URLSearchParams(location.search);
-  let groups=new Map(), loaded=false, requestId=0, applied='';
+  let groups=new Map(), loaded=false, requestId=0, applyChart, outcomes=[];
   function options(preferred) {
     const marketList=groups.get(+cutoff.value)??[];
     const defaults=preferred?.length?preferred:[marketList[0],marketList.find(m=>m.model.type!==marketList[0]?.model.type)??marketList[1]].filter(Boolean).map(ref);
@@ -233,10 +178,22 @@ function comparison(){
       selectors.append(label);
     }
   }
+  function updateScenario(){
+    const input=price.value.trim();
+    let valid=false;
+    for(const {model,element} of outcomes){
+      const outcome=evaluateClose(model,input);
+      valid ||= Boolean(outcome);
+      element.textContent=outcome?outcome.toUpperCase():input?'Invalid close':'Enter a close';
+      element.dataset.outcome=outcome??'';
+    }
+    applyChart?.(valid?Number(input):null);
+  }
   const selected=()=>Array.from(selectors.querySelectorAll('input:checked'),input=>input.value);
   async function calculate(){
     const request=++requestId;
     const refs=selected();
+    outcomes=[];applyChart=undefined;
     find('compare-selection-count').textContent='Choose contracts · '+refs.length+' selected';
     if(refs.length<2||refs.length>8){
       chart.replaceChildren();results.replaceChildren();
@@ -245,12 +202,12 @@ function comparison(){
     }
     status.textContent='Checking selected contracts…';
     try {
-      const data=await read('comparison',{ref:refs,price:applied});
+      const data=await read('comparison',{ref:refs});
       if(request!==requestId)return;
       observe(data.source);
-      sharedChart(chart,data.rows,data.source?.candles??[],applied);
+      applyChart=settlementChart(chart,{candles:data.source?.candles,markets:data.rows.map(r=>r.market),cutoff:data.rows[0].market.cutoff});
       results.replaceChildren();
-      for(const {market,scenario} of data.rows){
+      for(const {market} of data.rows){
         const row=node('article',undefined,'intel-row');
         const heading=node('div',undefined,'intel-row-title');
         const h=node('h2');h.append(link(title(market),marketPath(market)));
@@ -261,9 +218,11 @@ function comparison(){
         const numbers=node('div',undefined,'intel-metrics');
         metric('YES / NO',freshMarket(data.checkedAt)?quote(market.yes)+' / '+quote(market.no):'Quote stale',numbers,data.checkedAt+30_000);
         metric('Decisive cutoff',date(market.cutoff),numbers);
-        metric('Hypothetical outcome',scenario?scenario.toUpperCase():'Enter a scenario',numbers);
+        metric('Hypothetical outcome','Enter a close',numbers);
+        outcomes.push({model:market.model,element:numbers.lastChild.lastChild});
         row.append(heading,numbers);results.append(row);
       }
+      updateScenario();
       status.textContent=data.rows.length+' compatible contracts · Jupiter checked '+date(data.checkedAt);
     } catch(error) {
       if(request!==requestId)return;
@@ -273,7 +232,8 @@ function comparison(){
   }
   cutoff.addEventListener('change',()=>{options();calculate();});
   selectors.addEventListener('change',calculate);
-  form.addEventListener('submit',event=>{event.preventDefault();applied=price.value.trim();calculate();});
+  price.addEventListener('input',updateScenario);
+  form.addEventListener('submit',event=>{event.preventDefault();updateScenario();});
   const refresh=refreshTask(find('compare-refresh'),async()=>{
     try {
       const snapshot=await read('radar');
@@ -301,7 +261,6 @@ function comparison(){
       }
       if(group.length===0){requestId++;options();chart.replaceChildren();results.replaceChildren();observe(snapshot.source);status.textContent='No compatible open contracts are available.';return;}
       loaded=true;
-      if(!price.value&&!applied&&snapshot.source?.latest)price.value=snapshot.source.latest.close;
       await calculate();
     } catch(error){requestId++;chart.replaceChildren();results.replaceChildren();observe(null);status.textContent=signalError(error);}
   });
@@ -393,3 +352,31 @@ if(section?.dataset.view==='compare'||location.pathname==='/watchlist'){
       if(Date.now()>=Number(quote.dataset.quoteExpiry))quote.textContent='—';
   },1000);
 }
+
+async function marketDesk(){
+  const feed=find('desk-feed');
+  const near=find('desk-near');
+  if(!feed||location.pathname!=='/markets')return;
+  async function refresh(){
+    if(document.hidden)return;
+    try{
+      const data=await read('radar');
+      const latest=data.source?.latest;
+      feed.replaceChildren();
+      if(latest)feed.append(node('strong',money(latest.close),'desk-price'),
+        node('span',date(latest.closeTime)+(Date.now()-latest.closeTime>120_000?' · Stale close':' · Completed 1m close')));
+      else feed.append(node('p','Binance observation unavailable.'));
+      settlementChart(find('desk-mini-chart'),{candles:data.source?.candles,compact:true});
+      const ranked=data.rows.filter(row=>freshSource(row.boundary)&&row.market.cutoff>Date.now()).sort((a,b)=>a.boundary.nearest.distance-b.boundary.nearest.distance).slice(0,3);
+      near.replaceChildren(...ranked.map(({market,boundary})=>{
+        const item=node('div',undefined,'desk-result');
+        item.append(link(title(market),marketPath(market)),node('strong',money(boundary.nearest.distance)));
+        return item;
+      }));
+      if(!ranked.length)near.append(node('p','No fresh boundary distances.'));
+    }catch(error){feed.textContent=signalError(error);near.replaceChildren();find('desk-mini-chart').replaceChildren();}
+  }
+  refresh();
+  setInterval(refresh,30_000);
+}
+marketDesk();

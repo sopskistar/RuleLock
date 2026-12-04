@@ -99,7 +99,7 @@ function showExplorer() {
   const form = $('market-filters');
   const query = new URLSearchParams(location.search);
   for (const name of ['q','category','status']) form.elements[name].value = query.get(name) || '';
-  form.elements.supported.checked = query.get('supported') === '1';
+  form.elements.supported.checked = query.get('supported') === '1' || query.size===0;
   let start = Math.max(0, Math.min(200, Number(query.get('start')) || 0));
   let running;
   let quoteExpiry;
@@ -257,7 +257,7 @@ function showChart(container, points) {
   svg.addEventListener('pointerdown',pointer);
   draw();
 }
-function observedData(container, m, onObservation) {
+function observedData(container, m, onObservation, onUnavailable) {
   const feedback = create('div', undefined, 'source-feedback');
   const refresh = actionButton('Check Binance evidence', async () => {
     refresh.disabled = true;
@@ -276,7 +276,7 @@ function observedData(container, m, onObservation) {
           (answer.independent.state === 'mismatch' ? ' · Disagrees with Jupiter' : '') : 'RuleLock calculation unavailable.'));
       }
       feedback.append(external('Original Binance observations',answer.source));
-    } catch(error) { feedback.textContent = error.message; }
+    } catch(error) { feedback.textContent = error.message; onUnavailable(); }
     finally { refresh.disabled = false; }
   });
   feedback.setAttribute('role','status');
@@ -370,6 +370,56 @@ function simulator(m) {
     draw();
   }};
 }
+function liquidityPanel(m) {
+  const box=create('details',undefined,'terminal-section liquidity');
+  const summary=create('summary','Jupiter order book');
+  const status=create('p','Jupiter bid levels in USD. Quantities use provider base units.');
+  status.setAttribute('role','status');
+  const results=create('div',undefined,'liquidity-columns');
+  let expiration;
+  let busy=false;
+  async function load(){
+    if(!box.open||busy)return;
+    busy=true;refresh.disabled=true;
+    clearTimeout(expiration);
+    results.replaceChildren();
+    status.textContent='Checking Jupiter bid levels…';
+    try{
+      const {checkedAt,yes,no}=await request('orderbook',{market:m.marketId});
+      const remaining=Math.min(checkedAt+30_000,m.cutoff??Infinity)-Date.now();
+      if(remaining<=0){status.textContent='These bid levels are no longer current.';return;}
+      status.textContent='Jupiter checked '+utc(checkedAt)+' · USD / provider base units';
+      for(const [side,levels] of [['YES',yes],['NO',no]]){
+        const column=create('section');
+        const table=create('table');
+        const header=create('tr');
+        for(const label of ['Bid','Quantity']){
+          const cell=create('th',label);
+          cell.scope='col';header.append(cell);
+        }
+        const head=create('thead');head.append(header);table.append(head);
+        const body=create('tbody');
+        for(const level of levels){
+          const row=create('tr');
+          row.append(create('td','$'+level.price),create('td',String(level.quantity)));
+          body.append(row);
+        }
+        table.append(body);column.append(create('h3',side+' bids'),table);
+        if(!levels.length)column.append(create('p','No bids returned.'));
+        results.append(column);
+      }
+      expiration=setTimeout(()=>{
+        results.replaceChildren();
+        status.textContent='Bid snapshot expired. Refresh to view current levels.';
+      },remaining);
+    }catch(error){status.textContent=error.message;}
+    finally{busy=false;refresh.disabled=false;}
+  }
+  const refresh=actionButton('Refresh bids',load);
+  box.addEventListener('toggle',()=>{if(box.open)load();});
+  box.append(summary,status,results,refresh);
+  return box;
+}
 async function showMarket(event, market) {
   $('workspace').hidden = false;
   $('workspace-status').textContent = 'Checking the market…';
@@ -380,6 +430,7 @@ async function showMarket(event, market) {
     let refreshState = '';
     let refreshBusy = false;
     const root = $('market-detail');
+    root.classList.add('market-enter');
     $('workspace-status').textContent = 'Jupiter checked ' + utc(data.checkedAt);
     document.title = contractTitle(m) + ' | RuleLock';
     const heading = create('div',undefined,'terminal-lead');
@@ -494,12 +545,27 @@ async function showMarket(event, market) {
     const recordLink = create('p');
     recordLink.append(external('Jupiter market record',m.primary));
     rules.append(recordLink);
-    if(m.resultAccount) rules.append(external('Solana result account','https://explorer.solana.com/address/'+m.resultAccount));
+    if(m.resultAccount) rules.append(external('Jupiter-reported Solana result account','https://explorer.solana.com/address/'+m.resultAccount));
     const scenario=m.model ? simulator(m) : null;
     const evidencePanel=section('Settlement evidence');
-    if(scenario) observedData(evidencePanel,m,scenario.updateObservation);
+    const sourcePanel=create('div',undefined,'source-workspace');
+    if(scenario) observedData(evidencePanel,m,answer=>{
+      scenario.updateObservation(answer);
+      import('/settlement-chart.js').then(({settlementChart})=>{
+        settlementChart(sourcePanel,{candles:answer.candles,markets:[m],cutoff:m.cutoff});
+      });
+    },()=>{
+      sourcePanel.chartResize?.abort();
+      sourcePanel.textContent='Binance candles unavailable. Use Check Binance evidence to retry.';
+    });
     else evidencePanel.append(create('p','Independent source observations are unavailable for this rule.'));
-    grid.append(payout,chart);
+    const chartStack=create('div',undefined,'market-chart-stack');
+    if(scenario){
+      sourcePanel.textContent='Checking Binance settlement candles…';
+      chartStack.append(sourcePanel);
+    }
+    chartStack.append(chart);
+    grid.append(payout,chartStack);
     const rail=create('aside',undefined,'contract-rail terminal-section');
     const marketNav=create('nav');marketNav.setAttribute('aria-label','Contracts in this event');
     rail.append(create('h2','Event contracts'),external('Search markets','/markets'));
@@ -517,6 +583,7 @@ async function showMarket(event, market) {
       watchControls.append(external('Try a scenario','#settlement-scenario'));
       if(m.status==='open' && m.cutoff>Date.now()) watchControls.append(external('Compare this contract','/compare?cutoff='+m.cutoff+'&contract='+encodeURIComponent(m.eventId+'/'+m.marketId)));
     }
+    if(marketStatus(m)==='open') content.append(liquidityPanel(m));
     content.append(evidencePanel,rules);
     layout.append(rail,content);
     root.append(heading,layout);

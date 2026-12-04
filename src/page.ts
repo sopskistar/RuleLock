@@ -43,12 +43,16 @@ export function renderPage(replay: boolean) {
 <meta property="og:title" content="RuleLock | Know what pays"><meta property="og:description" content="Read the payout rule before you trade on Solana.">
 <meta property="og:image" content="${share}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/app-180.png">
-<link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/home-proof.css"><script defer src="/client.js"></script></head>
 <body><a class="skip" href="#content">Skip to content</a>
 <div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">See what pays before you trade on Jupiter.</p>
 <div class="link-row"><a class="button primary" href="/markets">Explore markets <span aria-hidden="true">→</span></a><a class="hero-secondary" href="/replay#case">Replay a real SOL market</a></div><div class="link-row terminal-shortcuts"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a></div></div>
+<aside class="hero-proof" aria-label="Two verified settlements"><p>Binance SOL/USDT · Nov 30, noon ET</p><strong>$70.91</strong>
+<div><span>Strict $75 threshold</span><b class="hero-no">NO</b></div>
+<div><span>$70–$80 bracket</span><b class="hero-yes">YES</b></div>
+<a href="/cases">Inspect both outcomes <span aria-hidden="true">↗</span></a></aside>
 <aside class="dispatch"><p class="tag">Why RuleLock exists</p><p>Reuters reported that traders sued Kalshi after a leader-leaving-office market’s treatment of death was disputed. Kalshi said its rules were clear and that it reimbursed fees and net losses.</p><a href="${reuters}">Reuters, March 2026</a></aside>
 </section>`}
 </div>

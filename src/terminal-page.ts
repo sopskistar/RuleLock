@@ -29,10 +29,20 @@ export function terminalPage(view = '') {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${view === 'cases' ? 'Settlement cases' : view === 'watchlist' ? 'Watchlist' : view === 'radar' ? 'Settlement Radar' : view === 'compare' ? 'Contract Comparison' : 'Markets'} | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/terminal.css">
-<link rel="stylesheet" href="/intelligence.css"><script defer src="/terminal.js"></script><script type="module" src="/intelligence.js"></script></head>
+<link rel="stylesheet" href="/intelligence.css"><link rel="stylesheet" href="/workspace.css"><script defer src="/terminal.js"></script><script type="module" src="/intelligence.js"></script></head>
 <body class="terminal"><a class="skip" href="#terminal-content">Skip to content</a>
-<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a>
-<nav aria-label="Main"><a href="/markets">Markets</a><a href="/radar">Radar</a><a href="/compare">Compare</a><a href="/cases">Cases</a><a href="/watchlist">Watchlist</a></nav></header></div>
+<aside class="workspace-nav">
+<a class="brand" href="/"><img src="/brand/icon-dark.svg" width="34" height="34" alt="">RuleLock</a>
+<nav aria-label="Main">
+<a href="/markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>Markets</a>
+<a href="/radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7"/></svg>Radar</a>
+<a href="/compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>Compare</a>
+<a href="/watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Watchlist</a>
+<a href="/cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 9h6m-6 4h6m-6 4h3"/></svg>Cases</a>
+</nav>
+<a class="nav-proof" href="/replay#case">Why RuleLock exists <span aria-hidden="true">↗</span></a>
+</aside>
+<div class="workspace-frame"><div class="workspace-top"><span>Settlement research</span><span>Jupiter <span aria-hidden="true">/</span> Solana</span></div>
 <main id="terminal-content" class="shell terminal-main">
 ${view === 'cases' ? library : ''}
 ${view === 'radar' ? `<section id="intel" data-view="radar">
@@ -51,27 +61,35 @@ ${view === 'radar' ? `<section id="intel" data-view="radar">
 ${view === 'compare' ? `<section id="intel" data-view="compare">
 <div class="intel-heading"><div><h1>Contract Comparison</h1><p>Apply the same hypothetical SOL close to contracts with a shared settlement window.</p></div><a class="button" href="/cases">Compare recorded outcomes</a></div>
 <div id="intel-observation" class="intel-observation"></div>
-<div class="intel-toolbar"><label>Decisive cutoff<select id="compare-cutoff"></select></label><button id="compare-refresh" class="button" type="button">Refresh</button></div>
+<div class="comparison-controls"><div class="intel-toolbar"><label>Decisive cutoff<select id="compare-cutoff"></select></label><button id="compare-refresh" class="button" type="button">Refresh</button></div>
 <details class="compare-selection"><summary id="compare-selection-count">Choose contracts</summary><fieldset id="compare-contracts"><legend>Choose two to eight contracts</legend></fieldset></details>
 <form id="compare-scenario" class="intel-toolbar"><label>Hypothetical close (USDT)<input id="compare-price" inputmode="decimal" maxlength="21" autocomplete="off"></label><button class="button primary">Apply scenario</button></form>
-<p class="intel-explain">The observed price is market context. Each hypothetical outcome assumes the input is the close of the decisive minute.</p>
+<p class="intel-explain">The hypothetical value applies to the decisive minute only.</p></div>
 <p id="intel-status" role="status" class="market-status"></p>
-<div id="compare-chart"></div><div id="compare-results" class="intel-rows"></div>
+<div class="comparison-work"><div id="compare-chart"></div><div id="compare-results" class="intel-rows"></div></div>
 </section>` : ''}
 <section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Settlement data refreshes while this page is visible.</p></div>
 <div class="intel-toolbar"><button class="button" id="watch-refresh" type="button">Refresh monitor</button><span id="watch-status" role="status"></span></div><div id="watch-items"></div></section>
 <section id="explorer" hidden>
-<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
+<div class="terminal-lead"><h1>Prediction markets</h1><p>Know which observation decides your payout before you trade.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a></div></div>
+<div class="market-desk"><div class="source-board"><h2>SOL settlement feed</h2><div id="desk-feed" role="status">Checking Binance observations…</div><div id="desk-mini-chart"></div></div>
+<aside class="market-insight" aria-label="Settlement intelligence">
+
+<section><h2>Near a payout boundary</h2><div id="desk-near"></div><a href="/radar">Open Settlement Radar <span aria-hidden="true">↗</span></a></section>
+
+</aside></div>
+<div class="market-book">
 <form id="market-filters" class="market-filters"><label>Search markets<input name="q" type="search" placeholder="Try Solana" maxlength="90"></label>
 <label>Category<select name="category"><option value="">All categories</option>${categories.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select></label>
 <label>Status<select name="status"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
 <label class="check-label"><input name="supported" type="checkbox"> Evaluator supported</label><button class="button primary">Search</button></form>
 <p id="explorer-status" class="market-status" role="status"></p>
 <div class="market-table"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Contract</th><th scope="col" role="columnheader">YES / NO</th><th scope="col" role="columnheader">Expiry</th><th scope="col" role="columnheader">Provider volume</th></tr></thead><tbody role="rowgroup" id="market-rows"></tbody></table></div>
-<div class="pagination"><button id="previous" class="button" type="button" hidden>Previous page</button><button id="next" class="button" type="button" hidden>Next page</button></div>
+<div class="pagination"><button id="previous" class="button" type="button" hidden>Previous page</button><button id="next" class="button" type="button" hidden>Next page</button></div></div>
+
 </section>
 <section id="workspace" hidden><a href="/markets">Market explorer</a><p id="workspace-status" class="market-status" role="status"></p><div id="market-detail"></div></section>
 <noscript><p>Enable JavaScript to browse live markets. <a href="/replay#case">Open the recorded replay</a>.</p></noscript>
-</main><footer class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="30" height="30" alt="">RuleLock</a><a href="https://github.com/sopskistar/RuleLock">Source code</a></footer>
+</main><footer class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="30" height="30" alt="">RuleLock</a><a href="https://github.com/sopskistar/RuleLock">Source code</a></footer></div>
 </body></html>`;
 }
