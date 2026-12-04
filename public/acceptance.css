@@ -41,3 +41,8 @@
 :is(.home-live,.tester-guide,.supported-filters,.candle-controls) :is(a,button):active { opacity:.78; }
 .home .hero .dispatch { max-width:none; }
 .home .live-heading h2,.tester-guide h2 { font-size:clamp(1.5rem,3vw,2.5rem); }
+@media(max-width:640px) {
+  .home .mast header { flex-wrap:wrap; gap:8px; padding-block:12px; }
+  .home .mast header nav { width:100%; flex-wrap:wrap; gap:4px 16px; }
+  .home .mast header nav a { display:inline-flex; align-items:center; min-height:32px; font-size:.84rem; }
+}
