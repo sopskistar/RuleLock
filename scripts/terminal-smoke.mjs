@@ -46,7 +46,7 @@ try {
     }else{
       await page.getByRole('searchbox').clear();
       await page.getByLabel('Category').selectOption('crypto');
-      await page.getByLabel('Status',{exact:true}).selectOption('open');
+      await page.locator('#market-filters select[name=status]').selectOption('open');
       await page.getByRole('checkbox',{name:'Evaluator supported'}).check();
       await button('Search').click();
     }
