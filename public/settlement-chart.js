@@ -18,10 +18,10 @@ function vector(tag,attributes,text){
 const boundaries=model=>model.type==='threshold'?[Number(model.strike)]:[Number(model.lower),Number(model.upper)];
 const money=value=>'$'+format.format(value);
 
-export function settlementChart(target, {candles, markets=[], compact=false, cutoff}) {
+export function settlementChart(target, {candles, markets=[], compact=false, cutoff, checkedAt, live=false, interval=20}) {
   target.chartResize?.abort();
-  const previousRange=target.querySelector('select')?.value ?? '30';
-  const previouslyFocused=target.contains(document.activeElement)?document.activeElement.tagName:'';
+  const previousRange=target.querySelector('[data-range]')?.value ?? '30';
+  const previouslyFocused=target.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):'';
   target.classList.add('settlement-chart');
   target.replaceChildren();
   if(!candles?.length){
@@ -29,10 +29,25 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     return ()=>{};
   }
 
+  const latest=candles.at(-1);
+  const arrived=live&&target.lastCandle!==undefined&&latest.openTime>target.lastCandle;
+  target.lastCandle=latest.openTime;
+  target.dataset.latestCloseTime=String(latest.closeTime);
   const header=element('div',null,'candle-heading');
+  const controls=element('div',null,'candle-controls');
+  const scale=element('select');
+  scale.setAttribute('aria-label','Settlement chart price scale');
+  for(const [value,label] of [['price','Price focus'],['boundary','Boundary focus']]){
+    const option=element('option',label);option.value=value;scale.append(option);
+  }
+  scale.value=target.chartScale??'price';
+  const earlier=element('button','Earlier','button');
+  const later=element('button','Later','button');
+  controls.append(scale,earlier,later);
   const name=element(compact?'p':'h2',compact?'SOL/USDT · 1m':'SOL/USDT settlement source');
   const select=element('select');
-  select.setAttribute('aria-label','Settlement chart range');
+  select.setAttribute('aria-label','Settlement chart range'); select.dataset.range='true';
+  controls.prepend(select);
   for(const range of [15,30,60,120]){
     if(range!==15&&range>candles.length+1)continue;
     const option=element('option',range<60?range+'m':range/60+'h');
@@ -41,7 +56,19 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
   }
   select.value=Array.from(select.options).some(option=>option.value===previousRange)?previousRange:select.options[0].value;
   const time=element('time',fullTime.format(candles.at(-1).closeTime)+' ET');
-  header.append(name,compact?time:select);
+  header.append(name,compact?time:controls);
+  const freshness=element('p',null,'candle-update');
+  const notice=element('p',null,'candle-notice');
+  if(!compact)header.append(freshness,notice);
+  const nextCheck=Date.now()+interval*1000;
+  function updateTime(){
+    freshness.textContent=(live?'Completed ':'Historical close ')+fullTime.format(latest.closeTime)+' ET'+
+      (checkedAt?' · Checked '+shortTime.format(checkedAt)+' ET':'')+(live
+        ? (Date.now()-latest.closeTime>120000?' · Delayed':'')+' · '+(document.hidden?'Paused while hidden':
+          'Next check '+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(nextCheck)+' ET')
+        : ' · Fixed history');
+  }
+  updateTime();
   const values=element('div',null,'ohlc');
   const output=element('output');
   values.append(output);
@@ -62,7 +89,7 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
   let currentTime;
   let shown=[];
   let plotWidth=0, width=0, right=0;
-  let cursor;
+  let cursor, horizontal, point, yPrice;
 
   function inspect(index){
     const candle=shown[index];
@@ -74,19 +101,36 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     output.value=text;
     cursor?.setAttribute('x1',x(candle.openTime));
     cursor?.setAttribute('x2',x(candle.openTime));
+    const ordinate=yPrice(Number(candle.close));
+    if(horizontal){horizontal.setAttribute('y1',ordinate);horizontal.setAttribute('y2',ordinate);}
+    if(point){point.setAttribute('cx',x(candle.openTime));point.setAttribute('cy',ordinate);}
   }
   const x=time=>10+(time-shown[0].openTime)/Math.max(60_000,shown.at(-1).openTime-shown[0].openTime+60_000)*plotWidth;
   function draw(){
-    shown=candles.slice(-(compact?30:Number(select.value)));
+    const range=compact?30:Number(select.value);
+    const anchor=target.chartAnchor;
+    const position=anchor?candles.findLastIndex(c=>c.openTime<=anchor)+1:candles.length;
+    const end=Math.min(candles.length,Math.max(range,position));
+    const start=Math.max(0,end-range);
+    shown=candles.slice(start,end);
+    earlier.disabled=start===0;
+    later.disabled=end===candles.length;
+    earlier.onclick=()=>{target.chartAnchor=candles[Math.max(range-1,end-1-Math.max(1,Math.floor(range/2)))].openTime;draw();};
+    later.onclick=()=>{const next=end-1+Math.max(1,Math.floor(range/2));target.chartAnchor=next>=candles.length-1?undefined:candles[next].openTime;draw();};
     width=Math.max(245,svg.clientWidth||target.clientWidth||500);
     const height=compact?112:260;
     const top=14, bottom=height-29;
     right=width-61;plotWidth=right-10;
     const levels=markets.flatMap(({model})=>boundaries(model));
-    const included=[...levels,...shown.flatMap(c=>[Number(c.low),Number(c.high)])];
-    if(hypothetical!==null)included.push(hypothetical);
+    const included=shown.flatMap(c=>[Number(c.low),Number(c.high)]);
+    if(!compact&&scale.value==='boundary'){included.push(...levels);if(hypothetical!==null)included.push(hypothetical);}
     const low=Math.min(...included),high=Math.max(...included),pad=Math.max(.02,(high-low)*.075);
     const y=price=>bottom-(price-low+pad)/(high-low+2*pad)*(bottom-top);
+    yPrice=y;
+    const visible=value=>y(value)>=top&&y(value)<=bottom;
+    const outside=levels.filter(level=>!visible(level)).length+(hypothetical!==null&&!visible(hypothetical)?1:0);
+    notice.textContent=outside?outside+' level'+(outside===1?'':'s')+' outside price focus. Choose Boundary focus to see all.':'';
+    notice.hidden=!outside;
     svg.setAttribute('viewBox','0 0 '+width+' '+height);
     svg.replaceChildren();
     for(let i=0;i<(compact?3:5);i++){
@@ -97,14 +141,16 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     markets.forEach(({model},index)=>{
       const [lower,upper]=boundaries(model);
       const color=colors[index];
-      if(upper!==undefined)svg.append(vector('rect',{x:10,y:y(upper),width:plotWidth,height:y(lower)-y(upper),fill:color,opacity:.075}));
-      for(const price of boundaries(model))svg.append(vector('line',{x1:10,x2:right,y1:y(price),y2:y(price),stroke:color,'stroke-dasharray':'5 4'}));
+      const bandTop=Math.max(top,y(upper)),bandBottom=Math.min(bottom,y(lower));
+      if(upper!==undefined&&bandBottom>bandTop)svg.append(vector('rect',{x:10,y:bandTop,width:plotWidth,height:bandBottom-bandTop,fill:color,opacity:.075}));
+      for(const price of boundaries(model).filter(visible))svg.append(vector('line',{x1:10,x2:right,y1:y(price),y2:y(price),stroke:color,'stroke-dasharray':'5 4'}));
     });
-    if(hypothetical!==null)svg.append(vector('line',{x1:10,x2:right,y1:y(hypothetical),y2:y(hypothetical),class:'candle-scenario'}));
+    if(hypothetical!==null&&visible(hypothetical))svg.append(vector('line',{x1:10,x2:right,y1:y(hypothetical),y2:y(hypothetical),class:'candle-scenario'}));
     const body=Math.max(1,Math.min(10,plotWidth/shown.length*.63));
     for(const bar of shown){
       const left=x(bar.openTime);
-      const tone=Number(bar.close)>=Number(bar.open)?'candle-up':'candle-down';
+      const direction=Number(bar.close)>=Number(bar.open)?'candle-up':'candle-down';
+      const tone=direction+(arrived&&bar===latest?' candle-arrival':'');
       svg.append(vector('line',{x1:left,x2:left,y1:y(Number(bar.high)),y2:y(Number(bar.low)),class:tone}),
         vector('rect',{x:left-body/2,y:Math.min(y(Number(bar.close)),y(Number(bar.open))),height:Math.max(1,Math.abs(y(Number(bar.close))-y(Number(bar.open)))),width:body,class:tone}));
     }
@@ -121,6 +167,11 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
       if(!mark.isConnected)header.append(mark);
     }
     cursor=vector('line',{y1:top,y2:bottom,class:'candle-cursor'});svg.append(cursor);
+    if(!compact){
+      horizontal=vector('line',{x1:10,x2:right,class:'candle-cursor'});
+      point=vector('circle',{r:4,class:'candle-point'});
+      svg.append(horizontal,point);
+    }
     scrub.max=String(shown.length-1);
     const index=shown.findIndex(c=>c.openTime===currentTime);
     inspect(index<0?shown.length-1:index);
@@ -131,15 +182,19 @@ export function settlementChart(target, {candles, markets=[], compact=false, cut
     inspect(shown.reduce((best,c,i)=>Math.abs(x(c.openTime)-left)<Math.abs(x(shown[best].openTime)-left)?i:best,0));
   }
   select.addEventListener('change',draw);
+  scale.addEventListener('change',()=>{target.chartScale=scale.value;draw();});
   scrub.addEventListener('input',()=>inspect(Number(scrub.value)));
   if(!compact){
     svg.addEventListener('pointermove',event=>{if(event.pointerType==='mouse')follow(event);});
     svg.addEventListener('pointerdown',follow);
   }
   window.addEventListener('resize',draw,{signal:(target.chartResize=new AbortController()).signal});
+  if(live&&!compact){
+    const tick=setInterval(updateTime,1000);
+    target.chartResize.signal.addEventListener('abort',()=>clearInterval(tick),{once:true});
+  }
   draw();
-  if(previouslyFocused==='INPUT')scrub.focus();
-  if(previouslyFocused==='SELECT')select.focus();
+  for(const control of [scrub,select,scale])if(previouslyFocused===control.getAttribute('aria-label'))control.focus({preventScroll:true});
   return value=>{
     hypothetical=value;
     scenarioKey.hidden=value===null;

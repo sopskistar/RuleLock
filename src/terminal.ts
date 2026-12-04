@@ -145,6 +145,31 @@ function liveMarkets(markets:Market[], now:number) {
   return markets.filter(m=>m.model&&m.cutoff&&m.cutoff>now&&m.status==='open');
 }
 
+const settlementDay = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', hourCycle:'h23'});
+const slugDay = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'long', day:'numeric', year:'numeric'});
+
+async function recentSettlements(now:number) {
+  const parts = Object.fromEntries(settlementDay.formatToParts(now).map(part=>[part.type,Number(part.value)]));
+  for(let age=0;age<2;age++){
+    const day=Date.UTC(parts.year,parts.month-1,parts.day-age-(parts.hour<12?1:0));
+    const suffix=slugDay.formatToParts(day).filter(p=>p.type!=='literal').map(p=>p.value.toLowerCase()).join('-');
+    const events=await Promise.all(['above','price'].map(async kind=>{
+      const slug='solana-'+kind+'-on-'+suffix;
+      const lookup=await read('/events/slug/'+slug,180_000,'https://gamma-api.polymarket.com');
+      const eventId='POLY-'+str(record(lookup.data).id);
+      if(!/^POLY-\d+$/.test(eventId))throw new UpstreamError(502);
+      const event=await read('/events/'+eventId,60_000);
+      if(str(record(record(event.data).metadata).slug)!==slug)throw new UpstreamError(502);
+      return event.data;
+    }).map(request=>request.catch(()=>null)));
+    if(events.every(event=>event===null)&&age===1)throw new UpstreamError(502);
+    const {markets}=fromEvents({data:events.filter(Boolean)});
+    const settled=markets.filter(m=>m.model&&m.cutoff&&m.cutoff<=now&&(m.result==='yes'||m.result==='no'));
+    if(settled.length)return settled.sort((a,b)=>b.cutoff!-a.cutoff!);
+  }
+  return [];
+}
+
 export async function terminalApi(url: URL) {
   const params = url.searchParams;
   const action = params.get('view');
@@ -152,6 +177,7 @@ export async function terminalApi(url: URL) {
   const marketId = params.get('market') ?? '';
   const respond = (value: unknown, status = 200) => Response.json(value, {status, headers: {'Cache-Control': 'no-store'}});
   try {
+    if(action==='recent') return respond({settled:await recentSettlements(Date.now()),checkedAt:Date.now()});
     if (action === 'radar' || action === 'comparison' || action === 'coverage') {
       const snapshot=await read(radarPath);
       const catalog=fromEvents(snapshot.data);

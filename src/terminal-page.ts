@@ -29,7 +29,7 @@ export function terminalPage(view = '') {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${view === 'cases' ? 'Settlement cases' : view === 'watchlist' ? 'Watchlist' : view === 'radar' ? 'Settlement Radar' : view === 'compare' ? 'Contract Comparison' : 'Markets'} | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/terminal.css">
-<link rel="stylesheet" href="/intelligence.css"><link rel="stylesheet" href="/workspace.css"><script defer src="/terminal.js"></script><script type="module" src="/intelligence.js"></script></head>
+<link rel="stylesheet" href="/intelligence.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/acceptance.css"><script defer src="/terminal.js"></script><script type="module" src="/intelligence.js"></script></head>
 <body class="terminal"><a class="skip" href="#terminal-content">Skip to content</a>
 <aside class="workspace-nav">
 <a class="brand" href="/"><img src="/brand/icon-dark.svg" width="34" height="34" alt="">RuleLock</a>
@@ -71,7 +71,7 @@ ${view === 'compare' ? `<section id="intel" data-view="compare">
 <section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Settlement data refreshes while this page is visible.</p></div>
 <div class="intel-toolbar"><button class="button" id="watch-refresh" type="button">Refresh monitor</button><span id="watch-status" role="status"></span></div><div id="watch-items"></div></section>
 <section id="explorer" hidden>
-<div class="terminal-lead"><h1>Prediction markets</h1><p>Know which observation decides your payout before you trade.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a></div></div>
+<div class="terminal-lead"><h1>Prediction markets</h1><p>Know which observation decides your payout before you trade.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/#testing-guide">Testing guide</a></div></div>
 <div class="market-desk"><div class="source-board"><h2>SOL settlement feed</h2><div id="desk-feed" role="status">Checking Binance observations…</div><div id="desk-mini-chart"></div></div>
 <aside class="market-insight" aria-label="Settlement intelligence">
 
@@ -79,6 +79,12 @@ ${view === 'compare' ? `<section id="intel" data-view="compare">
 
 </aside></div>
 <div class="market-book">
+<div id="supported-filters" class="supported-filters" hidden>
+<label for="market-lens">Market filter</label>
+<select id="market-lens"><option value="all">All supported markets</option><option value="threshold">Price thresholds</option><option value="bracket">Price brackets</option><option value="soon">Near settlement</option><option value="near">Near payout boundary</option><option value="recent">Recently settled markets</option></select>
+<a href="/markets?scope=all">Explore other categories</a>
+</div>
+<a id="supported-return" href="/markets" hidden>Back to supported SOL markets</a>
 <form id="market-filters" class="market-filters"><label>Search markets<input name="q" type="search" placeholder="Try Solana" maxlength="90"></label>
 <label>Category<select name="category"><option value="">All categories</option>${categories.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select></label>
 <label>Status<select name="status"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option></select></label>

@@ -43,9 +43,9 @@ export function renderPage(replay: boolean) {
 <meta property="og:title" content="RuleLock | Know what pays"><meta property="og:description" content="Read the payout rule before you trade on Solana.">
 <meta property="og:image" content="${share}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/brand/app-180.png">
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/home-proof.css"><script defer src="/client.js"></script></head>
-<body><a class="skip" href="#content">Skip to content</a>
-<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="#live">Live market</a></nav></header>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/home-proof.css"><link rel="stylesheet" href="/acceptance.css"><script type="module" src="/intelligence.js"></script><script defer src="/client.js"></script></head>
+<body class="${replay ? '' : 'home'}"><a class="skip" href="#content">Skip to content</a>
+<div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a><nav aria-label="Main"><a href="/markets">Markets</a><a href="/replay#case">Replay</a><a href="/#live-markets">Live markets</a><a href="/#testing-guide">Testing guide</a></nav></header>
 ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <div><h1 id="headline">SOL went up. This contract still paid NO. Here’s why.</h1><p class="lead">See what pays before you trade on Jupiter.</p>
 <div class="link-row"><a class="button primary" href="/markets">Explore markets <span aria-hidden="true">→</span></a><a class="hero-secondary" href="/replay#case">Replay a real SOL market</a></div><div class="link-row terminal-shortcuts"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a></div></div>
@@ -57,6 +57,16 @@ ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 </section>`}
 </div>
 <main id="content" class="shell">
+${replay ? '' : `<section id="live-markets" class="home-live" aria-labelledby="home-live-title">
+<div class="live-heading"><div><h2 id="home-live-title">Live SOL markets</h2><p>Open a contract to see its decisive Binance minute and payout rule.</p></div><a class="button" href="/markets">All supported markets</a></div>
+<p id="home-live-status" role="status">Checking Jupiter and Binance…</p><div id="home-live-rows"></div>
+</section>
+<section id="testing-guide" class="tester-guide" aria-labelledby="test-title"><h2 id="test-title">Test RuleLock in your browser</h2>
+<p>You can complete this walkthrough with a browser. It takes about five minutes. No wallet or funds are needed.</p>
+<ol><li><a href="#live-markets">Open a live SOL contract</a> and read what makes YES and NO pay.</li><li><a href="/compare">Compare two contracts</a> with the same cutoff and change the hypothetical close.</li><li>Try <strong>Calculate scenario</strong> on a contract, then choose <strong>Save to watchlist</strong> and <a href="/watchlist">reopen it</a>.</li><li><a href="/cases">Verify the recorded outcomes</a> using the original market rules and Binance candle.</li></ol>
+<p>You can open Jupiter to confirm the contract title and strike. Stop at the market screen.</p>
+</section>`}
+
 <section id="case" class="case" aria-labelledby="case-title">
 <div class="section-head"><div><p class="recorded">Recorded market <span>Nov 30, 2026</span></p><h${replay ? '1' : '2'} id="case-title">Solana above $75?</h${replay ? '1' : '2'}></div><p class="provider">Jupiter Prediction<br><span>Polymarket · ${settled.marketId}</span></p></div>
 <div class="comparison">

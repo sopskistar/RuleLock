@@ -40,6 +40,7 @@ for(const [size,width,height] of [['desktop',1440,920],['tablet',820,1024],['mob
   const previous=await slider.getAttribute('aria-valuetext');
   await slider.press('Home');
   assert.notEqual(await slider.getAttribute('aria-valuetext'),previous);
+  await page.getByRole('combobox',{name:'Settlement chart price scale'}).selectOption('boundary');
   assert.ok(await page.locator('#compare-chart .candle-scenario').count());
   await capture('comparison-chart');
   await page.evaluate(()=>scrollTo(0,0));

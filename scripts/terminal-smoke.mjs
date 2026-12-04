@@ -34,6 +34,7 @@ try {
     assert.ok(await page.locator('#market-rows a').count()>1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await shot('explorer');
+    await page.getByRole('link',{name:'Explore other categories'}).click();
     await page.getByRole('checkbox',{name:'Evaluator supported'}).uncheck();
     await page.getByRole('searchbox').fill('Solana');
     await button('Search').click();

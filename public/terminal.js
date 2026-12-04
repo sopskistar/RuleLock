@@ -98,6 +98,8 @@ function showExplorer() {
   $('explorer').hidden = false;
   const form = $('market-filters');
   const query = new URLSearchParams(location.search);
+  if(query.get('scope')!=='all' && !['q','category','status','start'].some(name=>query.has(name))){form.hidden=true;return;}
+  $('supported-return').hidden=false;
   for (const name of ['q','category','status']) form.elements[name].value = query.get(name) || '';
   form.elements.supported.checked = query.get('supported') === '1' || query.size===0;
   let start = Math.max(0, Math.min(200, Number(query.get('start')) || 0));
@@ -111,6 +113,7 @@ function showExplorer() {
     const filters = Object.fromEntries(new FormData(form));
     const route = new URLSearchParams({...filters, start: String(start)});
     if (filters.supported) route.set('supported','1');
+    route.set('scope','all');
     history.replaceState(null,'','/markets?' + route);
     $('market-rows').replaceChildren();
     $('previous').hidden = start === 0;
@@ -259,12 +262,15 @@ function showChart(container, points) {
 }
 function observedData(container, m, onObservation, onUnavailable) {
   const feedback = create('div', undefined, 'source-feedback');
+  let settled=m.cutoff<=Date.now();
   const refresh = actionButton('Check Binance evidence', async () => {
+    if(refresh.disabled)return;
     refresh.disabled = true;
     feedback.textContent = 'Checking Binance…';
     try {
       const answer = await request('source', {event:m.eventId,market:m.marketId});
       feedback.replaceChildren();
+      settled=answer.settled;
       onObservation(answer);
       if (answer.candle) {
         feedback.append(create('p',(answer.settled ? 'Decisive close: ' : 'Latest completed 1m close: ') +
@@ -282,6 +288,7 @@ function observedData(container, m, onObservation, onUnavailable) {
   feedback.setAttribute('role','status');
   container.append(refresh,feedback);
   refresh.click();
+  if(!settled) setInterval(()=>{if(!settled&&!document.hidden)refresh.click();},15_000);
 }
 function simulator(m) {
   const box = section('Settlement scenario');
@@ -459,14 +466,17 @@ async function showMarket(event, market) {
     const chartData = create('div',undefined,'forecast-chart');
     const chartStatus = create('p','Jupiter’s historical forecast series for this contract.');
     chartStatus.setAttribute('role','status');
+    let lastForecast;
     const load = actionButton('Load forecast history',async () => {
+      if(load.disabled)return;
       load.disabled=true;
       chartStatus.textContent='Loading Jupiter forecast…';
       try {
         const answer=await request('chart',{event,market});
         if (!answer.points.length) { chartStatus.textContent='Jupiter returned no forecast points for this contract.'; return; }
-        showChart(chartData,answer.points);
-        chartStatus.textContent=answer.points.length+' observed points · Latest '+when(answer.points.at(-1)[0])+' · Jupiter checked '+utc(answer.checkedAt);
+        const signature=JSON.stringify(answer.points);
+        if(signature!==lastForecast){showChart(chartData,answer.points);lastForecast=signature;}
+        chartStatus.textContent=answer.points.length+' observed points · Latest '+when(answer.points.at(-1)[0])+' · Jupiter checked '+utc(answer.checkedAt)+(marketStatus(m)==='open'?' · Checks every minute while visible':' · Fixed history');
       } catch(error) { chartStatus.textContent=error.message; }
       finally { load.disabled=false; }
     });
@@ -552,7 +562,7 @@ async function showMarket(event, market) {
     if(scenario) observedData(evidencePanel,m,answer=>{
       scenario.updateObservation(answer);
       import('/settlement-chart.js').then(({settlementChart})=>{
-        settlementChart(sourcePanel,{candles:answer.candles,markets:[m],cutoff:m.cutoff});
+        settlementChart(sourcePanel,{candles:answer.candles,markets:[m],cutoff:m.cutoff,checkedAt:answer.checkedAt,live:!answer.settled,interval:15});
       });
     },()=>{
       sourcePanel.chartResize?.abort();
@@ -589,6 +599,7 @@ async function showMarket(event, market) {
     root.append(heading,layout);
 
     load.click();
+    if(marketStatus(m)==='open')setInterval(()=>{if(!document.hidden&&marketStatus(m)==='open')load.click();},60_000);
   } catch (error) { $('workspace-status').textContent = error.message; }
 }
 const segments = location.pathname.split('/').filter(Boolean);

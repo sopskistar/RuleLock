@@ -71,3 +71,5 @@ For first-time trader and judge sessions, use the [user-testing checklist](USER-
 Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/terminal-smoke.mjs`. Set `REQUIRE_VENUE=1` to verify the external Jupiter continuation. Run `node scripts/intelligence-smoke.mjs http://localhost:3000 mobile` to exercise Radar, Comparison and the active Watchlist. See [terminal verification](TERMINAL-VERIFICATION.md) for provider coverage and evidence limits.
 
 [RuleLock social and repository preview graphic](public/brand/share.png)
+
+Start from the homepage’s live SOL markets or follow the [browser-only testing guide](https://rulelock-six.vercel.app/#testing-guide).

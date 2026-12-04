@@ -205,7 +205,7 @@ function comparison(){
       const data=await read('comparison',{ref:refs});
       if(request!==requestId)return;
       observe(data.source);
-      applyChart=settlementChart(chart,{candles:data.source?.candles,markets:data.rows.map(r=>r.market),cutoff:data.rows[0].market.cutoff});
+      applyChart=settlementChart(chart,{candles:data.source?.candles,markets:data.rows.map(r=>r.market),cutoff:data.rows[0].market.cutoff,checkedAt:data.source?.checkedAt,live:true,interval:25});
       results.replaceChildren();
       for(const {market} of data.rows){
         const row=node('article',undefined,'intel-row');
@@ -353,30 +353,128 @@ if(section?.dataset.view==='compare'||location.pathname==='/watchlist'){
   },1000);
 }
 
-async function marketDesk(){
-  const feed=find('desk-feed');
-  const near=find('desk-near');
-  if(!feed||location.pathname!=='/markets')return;
+function marketDesk(){
+  const feed=find('desk-feed'), near=find('desk-near'), home=find('home-live-rows');
+  if(!home&&(!feed||location.pathname!=='/markets'))return;
+  const filters=find('supported-filters');
+  const lens=find('market-lens');
+  const marketRows=find('market-rows');
+  const explorerStatus=find('explorer-status');
+  const useSupported=filters&&find('market-filters').hidden;
+  let snapshot, recent, recentBusy=false, busy=false, limit=20;
+  const rank=(a,b)=>a.boundary.nearest.distance-b.boundary.nearest.distance;
+  const nearRows=()=>snapshot.rows.filter(row=>freshSource(row.boundary)).sort(rank);
+  const quoteTime=()=>freshMarket(snapshot.checkedAt);
+  const empty=message=>node('p',message);
+
+  function renderHome(){
+    const status=find('home-live-status');
+    if(!snapshot){home.replaceChildren();status.textContent='Live markets unavailable. They refresh while this page is open.';return;}
+    const latest=snapshot.source?.latest;
+    status.textContent='Jupiter checked '+date(snapshot.checkedAt)+(quoteTime()?' · Current buy prices':' · Stale buy prices hidden')+' · Refreshes every 20 seconds while visible';
+    const active=snapshot.rows.filter(({market})=>market.cutoff>Date.now()&&market.yes!==null&&market.no!==null);
+    const nearest=active.filter(row=>freshSource(row.boundary)).sort(rank);
+    const shown=[...nearest,...active].filter((row,index,rows)=>rows.indexOf(row)===index).slice(0,4);
+    home.replaceChildren(...shown.map(({market,boundary})=>{
+      const card=node('article');
+      const heading=node('h3');heading.append(link(title(market),marketPath(market)));
+      const quotes=node('div',undefined,'home-quotes');
+      for(const [side,value] of [['YES',market.yes],['NO',market.no]]){
+        const price=node('span',side+' '+(quoteTime()?quote(value):'—'));
+        price.dataset.liveQuote=side;price.dataset.expires=String(Math.min(snapshot.checkedAt+30_000,market.cutoff));
+        quotes.append(price);
+      }
+      card.append(heading,quotes,node('p',condition(market.model)),node('p','Cutoff '+date(market.cutoff)),
+        node('p',latest?'Binance '+money(latest.close)+' · '+date(latest.closeTime)+(freshSource(boundary)?' · Fresh':' · Stale'):'Binance observation unavailable'),
+        node('p',freshSource(boundary)?money(boundary.nearest.distance)+' USDT to nearest boundary':'Boundary distance unavailable'));
+      return card;
+    }));
+    if(!shown.length)home.append(empty('No open supported contracts with both buy prices returned.'));
+  }
+
+  function renderSupported(){
+    if(!snapshot)return;
+    const mode=lens.value;
+    const now=Date.now();
+    if(mode==='recent'&&!recent){loadRecent();return;}
+    const selected=mode==='recent'?recent.settled.map(market=>({market})):
+      snapshot.rows.filter(({market,boundary})=>market.cutoff>now && (
+        mode==='all'||mode===market.model.type||
+        mode==='soon'&&market.cutoff-now<=86_400_000||
+        mode==='near'&&freshSource(boundary)&&boundary.nearest.distance<=Number(boundary.close)*.01));
+    if(mode==='near')selected.sort(rank);
+    else if(mode!=='recent')selected.sort((a,b)=>a.market.cutoff-b.market.cutoff);
+    marketRows.replaceChildren(...selected.slice(0,limit).map(({market,boundary})=>{
+      const row=node('tr');
+      const heading=node('td');
+      heading.append(link(title(market),marketPath(market)),node('small',condition(market.model)),
+        node('small',freshSource(boundary)?money(boundary.nearest.distance)+' USDT to boundary':'Evaluator supported','supported-tag'));
+      row.append(heading);
+      const cells=[[mode==='recent'?'Jupiter: '+market.result.toUpperCase():quoteTime()?quote(market.yes)+' / '+quote(market.no):'—','YES / NO'],
+        [date(market.cutoff),'Expiry'],[market.volume===null?'—':new Intl.NumberFormat('en-US',{notation:'compact'}).format(market.volume),'Provider volume']];
+      for(const [value,label] of cells){const cell=node('td',value);cell.dataset.label=label;row.append(cell);}
+      return row;
+    }));
+    explorerStatus.textContent=selected.length+(mode==='recent'?' resolved SOL contracts':' matching contracts in the first 60 SOL events')+' · Jupiter checked '+date(mode==='recent'?recent.checkedAt:snapshot.checkedAt)+
+      (mode==='soon'?' · Within 24 hours':mode==='near'?' · Within 1% of a fresh observed close':'');
+    find('next').hidden=selected.length<=limit;
+  }
+  async function loadRecent(){
+    if(recentBusy)return;
+    recentBusy=true;
+    marketRows.replaceChildren();find('next').hidden=true;
+    explorerStatus.textContent='Checking closed SOL markets…';
+    try{recent=await read('recent');if(lens.value==='recent')renderSupported();}
+    catch(error){if(lens.value==='recent')explorerStatus.textContent=signalError(error);}
+    finally{recentBusy=false;}
+  }
+  if(useSupported){
+    filters.hidden=false;
+    const desired=new URLSearchParams(location.search).get('filter');
+    if([...lens.options].some(o=>o.value===desired))lens.value=desired;
+    lens.addEventListener('change',()=>{
+      limit=20;
+      history.replaceState(null,'','/markets?filter='+lens.value);
+      renderSupported();
+    });
+    find('next').textContent='Show more';
+    find('next').addEventListener('click',()=>{limit+=20;renderSupported();});
+  }
   async function refresh(){
-    if(document.hidden)return;
+    if(document.hidden||busy)return;
+    busy=true;
     try{
-      const data=await read('radar');
-      const latest=data.source?.latest;
+      snapshot=await read('radar');
+      if(home){renderHome();return;}
+      const latest=snapshot.source?.latest;
       feed.replaceChildren();
       if(latest)feed.append(node('strong',money(latest.close),'desk-price'),
         node('span',date(latest.closeTime)+(Date.now()-latest.closeTime>120_000?' · Stale close':' · Completed 1m close')));
-      else feed.append(node('p','Binance observation unavailable.'));
-      settlementChart(find('desk-mini-chart'),{candles:data.source?.candles,compact:true});
-      const ranked=data.rows.filter(row=>freshSource(row.boundary)&&row.market.cutoff>Date.now()).sort((a,b)=>a.boundary.nearest.distance-b.boundary.nearest.distance).slice(0,3);
-      near.replaceChildren(...ranked.map(({market,boundary})=>{
+      else feed.append(empty('Binance observation unavailable.'));
+      settlementChart(find('desk-mini-chart'),{candles:snapshot.source?.candles,compact:true,live:true,checkedAt:snapshot.source?.checkedAt});
+      near.replaceChildren(...nearRows().slice(0,3).map(({market,boundary})=>{
         const item=node('div',undefined,'desk-result');
         item.append(link(title(market),marketPath(market)),node('strong',money(boundary.nearest.distance)));
         return item;
       }));
-      if(!ranked.length)near.append(node('p','No fresh boundary distances.'));
-    }catch(error){feed.textContent=signalError(error);near.replaceChildren();find('desk-mini-chart').replaceChildren();}
+      if(!near.children.length)near.append(empty('No fresh boundary distances.'));
+      if(useSupported)renderSupported();
+    }catch(error){
+      snapshot=null;
+      if(home)renderHome();
+      else {
+        feed.textContent=signalError(error);near.replaceChildren();find('desk-mini-chart').replaceChildren();
+        if(useSupported){marketRows.replaceChildren();explorerStatus.textContent=signalError(error);}
+      }
+    }finally{busy=false;}
   }
   refresh();
-  setInterval(refresh,30_000);
+  setInterval(refresh,20_000);
+  if(home)setInterval(()=>{
+    for(const price of home.querySelectorAll('[data-live-quote]')){
+      if(Date.now()>=Number(price.dataset.expires))price.textContent=price.dataset.liveQuote+' —';
+    }
+  },1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 }
 marketDesk();
