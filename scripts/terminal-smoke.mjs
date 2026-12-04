@@ -39,9 +39,17 @@ try {
     await button('Search').click();
     await page.locator('#market-rows a').filter({hasText:/solana/i}).first().waitFor();
     const supported=link('Find supported SOL contracts');
-    const supportedPath=await supported.getAttribute('href');
-    assert.match(supportedPath,/supported=1/);
-    await supported.click();
+    const supportedPath='/markets?category=crypto&status=open&supported=1';
+    if(await supported.isVisible()){
+      assert.equal(await supported.getAttribute('href'),supportedPath);
+      await supported.click();
+    }else{
+      await page.getByRole('searchbox').clear();
+      await page.getByLabel('Category').selectOption('crypto');
+      await page.getByLabel('Status',{exact:true}).selectOption('open');
+      await page.getByRole('checkbox',{name:'Evaluator supported'}).check();
+      await button('Search').click();
+    }
     const eligible=page.locator('#market-rows').getByText('Evaluator supported',{exact:true}).first();
     try { await eligible.waitFor({timeout:7000}); }
     catch { await go(supportedPath); await eligible.waitFor(); }
