@@ -68,13 +68,16 @@ function showWatchlist() {
       }
       const feedback=create('p');
       feedback.setAttribute('role','status');
+      const monitor=create('div',undefined,'monitor-data');
+      monitor.dataset.marketRef=m.eventId+'/'+m.marketId;
       card.append(label,actionButton('Remove',()=>{
         if(saveWatch(watchItems().filter(item=>item.marketId!==m.marketId))) render();
         else feedback.textContent='Unable to update browser storage.';
-      }),feedback);
+      }),monitor,feedback);
       list.append(card);
     }
     updateDeadlines();
+    window.dispatchEvent(new Event('rulelock:watchlist'));
   }
   function updateDeadlines(){
     if(document.hidden)return;
@@ -512,6 +515,7 @@ async function showMarket(event, market) {
     if(scenario) {
       content.append(scenario.box);
       watchControls.append(external('Try a scenario','#settlement-scenario'));
+      if(m.status==='open' && m.cutoff>Date.now()) watchControls.append(external('Compare this contract','/compare?cutoff='+m.cutoff+'&contract='+encodeURIComponent(m.eventId+'/'+m.marketId)));
     }
     content.append(evidencePanel,rules);
     layout.append(rail,content);

@@ -27,18 +27,41 @@ export function terminalPage(view = '') {
   <a href="${escapeText(replay.observations.url)}">Binance observations</a></div></section></section>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${view === 'cases' ? 'Settlement cases' : view === 'watchlist' ? 'Watchlist' : 'Markets'} | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
+<title>${view === 'cases' ? 'Settlement cases' : view === 'watchlist' ? 'Watchlist' : view === 'radar' ? 'Settlement Radar' : view === 'compare' ? 'Contract Comparison' : 'Markets'} | RuleLock</title><meta name="description" content="Find Jupiter prediction markets and check what determines the payout.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/terminal.css">
-<script defer src="/terminal.js"></script></head>
+<link rel="stylesheet" href="/intelligence.css"><script defer src="/terminal.js"></script><script type="module" src="/intelligence.js"></script></head>
 <body class="terminal"><a class="skip" href="#terminal-content">Skip to content</a>
 <div class="mast"><header class="shell"><a class="brand" href="/"><img src="/brand/icon-dark.svg" width="36" height="36" alt="">RuleLock</a>
-<nav aria-label="Main"><a href="/markets">Markets</a><a href="/cases">Cases</a><a href="/watchlist">Watchlist</a></nav></header></div>
+<nav aria-label="Main"><a href="/markets">Markets</a><a href="/radar">Radar</a><a href="/compare">Compare</a><a href="/cases">Cases</a><a href="/watchlist">Watchlist</a></nav></header></div>
 <main id="terminal-content" class="shell terminal-main">
 ${view === 'cases' ? library : ''}
-<section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Open a contract to recheck its status and payout rules.</p></div>
-<div id="watch-items"></div></section>
+${view === 'radar' ? `<section id="intel" data-view="radar">
+  <div class="intel-heading"><div><h1>Settlement Radar</h1><p>Find live SOL contracts near their payout boundaries.</p></div><a class="button" href="/compare">Compare contracts</a></div>
+  <div id="intel-observation" class="intel-observation"></div>
+  <p class="intel-explain">Current SOL price is context. The contract’s decisive Binance minute determines settlement. Crossings compare consecutive completed minute closes.</p>
+  <form class="intel-toolbar" id="radar-controls">
+    <label>Sort by<select name="sort"><option value="cutoff">Soonest cutoff</option><option value="distance">Nearest boundary</option><option value="crossing">Latest observed crossing</option></select></label>
+    <label>Show<select name="mode"><option value="all">All supported contracts</option><option value="soon">Cutoff within 24 hours</option><option value="near">Within 1% of boundary</option><option value="inside">Inside bracket</option><option value="outside">Outside bracket</option><option value="crossing">Observed crossing</option><option value="fresh">Fresh source only</option><option value="unavailable">Stale or unavailable source</option></select></label>
+    <button class="button" id="radar-refresh" type="button">Refresh</button>
+  </form>
+  <p id="intel-status" class="market-status" role="status"></p>
+  <div id="radar-results" class="intel-rows"></div>
+  <button class="button" id="radar-more" type="button" hidden>Show more contracts</button>
+</section>` : ''}
+${view === 'compare' ? `<section id="intel" data-view="compare">
+<div class="intel-heading"><div><h1>Contract Comparison</h1><p>Apply the same hypothetical SOL close to contracts with a shared settlement window.</p></div><a class="button" href="/cases">Compare recorded outcomes</a></div>
+<div id="intel-observation" class="intel-observation"></div>
+<div class="intel-toolbar"><label>Decisive cutoff<select id="compare-cutoff"></select></label><button id="compare-refresh" class="button" type="button">Refresh</button></div>
+<details class="compare-selection"><summary id="compare-selection-count">Choose contracts</summary><fieldset id="compare-contracts"><legend>Choose two to eight contracts</legend></fieldset></details>
+<form id="compare-scenario" class="intel-toolbar"><label>Hypothetical close (USDT)<input id="compare-price" inputmode="decimal" maxlength="21" autocomplete="off"></label><button class="button primary">Apply scenario</button></form>
+<p class="intel-explain">The observed price is market context. Each hypothetical outcome assumes the input is the close of the decisive minute.</p>
+<p id="intel-status" role="status" class="market-status"></p>
+<div id="compare-chart"></div><div id="compare-results" class="intel-rows"></div>
+</section>` : ''}
+<section id="watchlist" hidden><div class="terminal-lead"><h1>Watchlist</h1><p>Saved in this browser. Settlement data refreshes while this page is visible.</p></div>
+<div class="intel-toolbar"><button class="button" id="watch-refresh" type="button">Refresh monitor</button><span id="watch-status" role="status"></span></div><div id="watch-items"></div></section>
 <section id="explorer" hidden>
-<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row discovery-actions"><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
+<div class="terminal-lead"><h1>Market explorer</h1><p>Find a Jupiter market and inspect its payout rules before continuing.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/markets?category=crypto&amp;status=open&amp;supported=1">Find supported SOL contracts</a><a href="/cases">Compare two settled contracts</a></div></div>
 <form id="market-filters" class="market-filters"><label>Search markets<input name="q" type="search" placeholder="Try Solana" maxlength="90"></label>
 <label>Category<select name="category"><option value="">All categories</option>${categories.map(c => `<option value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select></label>
 <label>Status<select name="status"><option value="">Any status</option><option value="open">Open</option><option value="closed">Closed</option></select></label>

@@ -139,3 +139,4 @@ h1,h2 { text-wrap: balance; }
 
 .hero h1 { font-size: clamp(2.75rem, 5.4vw, 5.2rem); }
 .hero-secondary { color: var(--paper); font-weight: 650; display: inline-flex; align-items: center; min-height: 44px; }
+.terminal-shortcuts { margin-top: .65rem; color: var(--mist); font-size: .9rem; flex-wrap: wrap; }

@@ -27,6 +27,14 @@
     {
       "source": "/watchlist",
       "destination": "/api/terminal-page?view=watchlist"
+    },
+    {
+      "source": "/radar",
+      "destination": "/api/terminal-page?view=radar"
+    },
+    {
+      "source": "/compare",
+      "destination": "/api/terminal-page?view=compare"
     }
   ],
   "headers": [

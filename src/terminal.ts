@@ -1,4 +1,5 @@
-import {decimalUnits, evaluateRule, type Candle, type SettlementRule} from './rule.ts';
+import {binanceHost, boundaryFacts, candlePath, completedCandles, compatible, verificationState} from './intelligence.ts';
+import {decimalUnits, evaluateRule, type SettlementRule} from './rule.ts';
 import bracket from '../evidence/sol-noon-bracket.json' with {type: 'json'};
 import evidence from '../evidence/sol-noon.json' with {type: 'json'};
 
@@ -110,6 +111,40 @@ async function read(path: string, ttl = 20_000, host = base): Promise<Snapshot> 
   try { return await request; } finally { pending.delete(url); }
 }
 
+const radarPath='/events?category=crypto&subcategory=sol&includeMarkets=true&start=0&end=60';
+const samplePath='/events?includeMarkets=true&start=0&end=60';
+type Market = NonNullable<ReturnType<typeof normalizeMarket>>;
+function fromEvents(payload: unknown) {
+  const data=record(payload);
+  if(!Array.isArray(data.data))throw new UpstreamError(502);
+  const items=new Map<string,Market>();
+  for(const raw of data.data){
+    const event=record(raw);
+    if(!Array.isArray(event.markets))continue;
+    for(const rawMarket of event.markets){
+      const market=normalizeMarket(rawMarket,event);
+      if(market)items.set(market.eventId+'/'+market.marketId,market);
+    }
+  }
+  return {markets:[...items.values()],hasNext:record(data.pagination).hasNext===true};
+}
+async function sourceSnapshot(cutoff?:number, limit='121') {
+  const path=candlePath(limit,cutoff);
+  const snap=await read(path,cutoff&&Date.now()-cutoff>120_000?600_000:20_000,binanceHost);
+  return {checkedAt:snap.checkedAt,candles:completedCandles(snap.data,snap.checkedAt),source:binanceHost+path};
+}
+function parseRefs(params:URLSearchParams, maximum:number) {
+  const refs=[...new Set(params.getAll('ref'))];
+  if(refs.length>maximum||refs.some(ref=>{
+    const ids=ref.split('/');
+    return ids.length!==2||ids.some(id=>!idPattern.test(id));
+  }))throw new UpstreamError(400);
+  return refs;
+}
+function liveMarkets(markets:Market[], now:number) {
+  return markets.filter(m=>m.model&&m.cutoff&&m.cutoff>now&&m.status==='open');
+}
+
 export async function terminalApi(url: URL) {
   const params = url.searchParams;
   const action = params.get('view');
@@ -117,6 +152,61 @@ export async function terminalApi(url: URL) {
   const marketId = params.get('market') ?? '';
   const respond = (value: unknown, status = 200) => Response.json(value, {status, headers: {'Cache-Control': 'no-store'}});
   try {
+    if (action === 'radar' || action === 'comparison' || action === 'coverage') {
+      const snapshot=await read(radarPath);
+      const catalog=fromEvents(snapshot.data);
+      const now=Date.now();
+      const live=liveMarkets(catalog.markets,now);
+      if(action==='coverage'){
+        const broad=await read(samplePath);
+        const discovery=fromEvents(broad.data);
+        return respond({checkedAt:snapshot.checkedAt,discoverable:discovery.markets.length,discoverableHasNext:discovery.hasNext,
+          supported:live.length,solHasNext:catalog.hasNext,thresholds:live.filter(m=>m.model?.type==='threshold').length,
+          brackets:live.filter(m=>m.model?.type==='bracket').length});
+      }
+      const source=await sourceSnapshot().catch(()=>null);
+      if(action==='comparison'){
+        const refs=parseRefs(params,8);
+        const selected=refs.flatMap(ref=>live.find(m=>m.eventId+'/'+m.marketId===ref)??[]);
+        if(refs.length!==selected.length||!compatible(selected))return respond({error:'Choose two or more open contracts with the same cutoff and settlement source.'},400);
+        const input=(params.get('price')??'').trim();
+        if(input && !/^\d{1,12}(\.\d{1,8})?$/.test(input))return respond({error:'Enter a price with up to eight decimal places.'},400);
+        return respond({checkedAt:snapshot.checkedAt,source,rows:selected.map(m=>({market:m,
+          scenario:input?simulate(m.model!,m.cutoff!,input,0).result:null}))});
+      }
+      return respond({checkedAt:snapshot.checkedAt,source:source ? {checkedAt:source.checkedAt,source:source.source,
+        latest:source.candles.at(-1)}:null,hasNext:catalog.hasNext,
+        rows:live.map(m=>({market:m,boundary:boundaryFacts(m.model!,source?.candles??[],now)}))});
+    }
+    if (action === 'monitor') {
+      const refs=parseRefs(params,16);
+      const eventIds=[...new Set(refs.map(ref=>ref.split('/')[0]))];
+      if(eventIds.length>3)return respond({error:'Choose at most three events per monitor request.'},400);
+      const now=Date.now();
+      const [events, recent]=await Promise.all([
+        Promise.all(eventIds.map(async id=>[id,await read('/events/'+id).catch(()=>null)] as const)),
+        sourceSnapshot().catch(()=>null),
+      ]);
+      const byId=new Map(events);
+      const rows=await Promise.all(refs.map(async ref=>{
+        const [eventId,marketId]=ref.split('/');
+        const snapshot=byId.get(eventId);
+        const event=record(snapshot?.data);
+        if(!Array.isArray(event.markets))return {ref,error:'Jupiter status unavailable'};
+        const market=normalizeMarket(event.markets.find(item=>record(item).marketId===marketId),event);
+        if(!market)return {ref,error:'Contract unavailable in the Jupiter event'};
+        const {model,cutoff}=market;
+        if(!model||!cutoff)return {ref,market,checkedAt:snapshot!.checkedAt};
+        const beforeCutoff=(recent?.candles??[]).filter(c=>c.closeTime<cutoff);
+        const settled=now>=cutoff;
+        const historical=settled && beforeCutoff.at(-1)?.closeTime!==cutoff-1
+          ? await sourceSnapshot(cutoff,'3').catch(()=>null) : null;
+        const observations=historical?.candles??beforeCutoff;
+        return {ref,market,checkedAt:snapshot!.checkedAt,boundary:boundaryFacts(model,observations,now),
+          source:(historical??recent)?.source,verification:verificationState(model,cutoff,observations,market.result,now)};
+      }));
+      return respond({rows});
+    }
     if (action === 'list') {
       const category = params.get('category') ?? '';
       const query = (params.get('q') ?? '').trim().slice(0, 90);
@@ -172,24 +262,15 @@ export async function terminalApi(url: URL) {
         return respond(simulate(market.model, market.cutoff, params.get('price') ?? '', Number(params.get('offset'))));
       }
       const settled = Date.now() >= market.cutoff;
-      const sourceParams = new URLSearchParams({symbol: 'SOLUSDT', interval: '1m', limit: '3'});
-      if (settled) sourceParams.set('endTime', String(market.cutoff - 1));
-      const host = 'https://data-api.binance.vision';
-      const path = '/api/v3/klines?' + sourceParams;
-      const snap = await read(path, settled ? 600_000 : 25_000, host);
-      if (!Array.isArray(snap.data)) throw new UpstreamError(502);
-      const candles: Candle[] = snap.data.flatMap(bar => {
-        if (!Array.isArray(bar) || !Number.isSafeInteger(bar[0]) || !Number.isSafeInteger(bar[6]) ||
-            bar[6] >= snap.checkedAt || !bar.slice(1, 5).every(field => typeof field === 'string')) return [];
-        return [{openTime: bar[0], open: bar[1], high: bar[2], low: bar[3], close: bar[4], closeTime: bar[6]}];
-      });
-      const independent = settled ? evaluateRule(candles, market.cutoff, market.model, market.result || null) : null;
-      return respond({checkedAt: snap.checkedAt, candle: settled ? candles.find(c => c.closeTime === market.cutoff! - 1) : candles.at(-1),
-        settled, independent, source: host + path});
+      const snap=await sourceSnapshot(settled?market.cutoff:undefined,'3');
+      const independent=settled?evaluateRule(snap.candles,market.cutoff,market.model,market.result||null):null;
+      return respond({checkedAt:snap.checkedAt,candle:settled?snap.candles.find(c=>c.closeTime===market.cutoff!-1):snap.candles.at(-1),
+        settled,independent,source:snap.source});
     }
     return respond({error: 'Unknown market request.'}, 400);
   } catch (error) {
     const status = error instanceof UpstreamError ? error.status : 502;
+    if (status === 400) return respond({error:'Invalid contract selection.'},400);
     if (status === 429) return respond({error: 'Jupiter is rate limiting requests. Try again shortly.'}, 429);
     if (status === 404) return respond({error: 'Market unavailable from Jupiter.'}, 404);
     return respond({error: 'The data provider is unavailable. Try again shortly.'}, 503);

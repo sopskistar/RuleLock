@@ -27,8 +27,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text());
     return;
   }
-  if (path === '/markets' || path === '/cases' || path === '/watchlist' || path?.startsWith('/markets/')) {
-    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(terminalPage(path === '/cases' || path === '/watchlist' ? path.slice(1) : ''));
+  if (path === '/markets' || path === '/cases' || path === '/watchlist' || path === '/radar' || path === '/compare' || path?.startsWith('/markets/')) {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(terminalPage(path === '/cases' || path === '/watchlist' || path === '/radar' || path === '/compare' ? path.slice(1) : ''));
     return;
   }
   if (path === '/api/live') {
