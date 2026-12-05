@@ -73,3 +73,9 @@ Run the expanded journey with `RULELOCK_URL=http://localhost:3000 node scripts/t
 [RuleLock social and repository preview graphic](public/brand/share.png)
 
 Start from the homepage’s live markets or follow the [browser-only testing guide](https://rulelock-six.vercel.app/#testing-guide).
+
+## Demo and submission
+
+- [Play the 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/main/demo/RuleLock-demo.mp4)
+- [Storyboard, narration, captions and Remotion source](demo/README.md)
+- [Main-track submission draft](SUBMISSION.md)

@@ -1,0 +1,170 @@
+[
+  {
+    "text": "Which price decides if I get paid?",
+    "startMs": 100,
+    "endMs": 2270,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "RuleLock shows the rule before you trade.",
+    "startMs": 2390,
+    "endMs": 4612,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "A disputed Kalshi settlement showed why the exact payout terms matter.",
+    "startMs": 5300,
+    "endMs": 9200,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Here, Solana rose and the contract still paid No.",
+    "startMs": 10500,
+    "endMs": 14000,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Start with live Jupiter markets and current Yes and No buy prices.",
+    "startMs": 14850,
+    "endMs": 18550,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Switch the settlement feed across Solana, Bitcoin, Ethereum and XRP.",
+    "startMs": 19320,
+    "endMs": 23920,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Which number decides this Solana contract?",
+    "startMs": 24600,
+    "endMs": 27544,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "The Binance one-minute close at noon Eastern. Yes needs a close above sixty.",
+    "startMs": 28860,
+    "endMs": 33460,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Change the chart range, see the boundary, and inspect a completed candle.",
+    "startMs": 34820,
+    "endMs": 39320,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Settlement Radar ranks live contracts by distance to the nearest payout boundary.",
+    "startMs": 40180,
+    "endMs": 44780,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Can two contracts pay different sides at the same close?",
+    "startMs": 46470,
+    "endMs": 50470,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Compare contracts that share the asset, settlement source and cutoff. Apply one close to every rule.",
+    "startMs": 51450,
+    "endMs": 57350,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "At sixty exactly, this strict threshold pays No in the simulation.",
+    "startMs": 58060,
+    "endMs": 62160,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "At sixty point zero one, it pays Yes. The calculation updates immediately.",
+    "startMs": 63490,
+    "endMs": 67990,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "I'll save the contract and come back near settlement.",
+    "startMs": 69590,
+    "endMs": 72790,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Watchlist keeps the cutoff, latest observation and Jupiter status in this browser.",
+    "startMs": 74690,
+    "endMs": 79890,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Verified Cases goes back to the actual Binance close of seventy dollars and ninety-one cents.",
+    "startMs": 80430,
+    "endMs": 85630,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Below seventy-five pays No. Inside seventy to eighty pays Yes.",
+    "startMs": 85870,
+    "endMs": 90770,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Jupiter's reported outcomes agree with both independent calculations. Read the original rule and candle.",
+    "startMs": 91270,
+    "endMs": 97070,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "When ready, continue to the same event in Jupiter and choose the exact strike.",
+    "startMs": 97400,
+    "endMs": 101500,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Try RuleLock in your browser. You can check all of this without connecting a wallet.",
+    "startMs": 104100,
+    "endMs": 109300,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  }
+]

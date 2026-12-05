@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:02.270
+<v Trader>Which price decides if I get paid?
+
+00:00:02.390 --> 00:00:04.612
+<v Guide>RuleLock shows the rule before you trade.
+
+00:00:05.300 --> 00:00:09.200
+<v Guide>A disputed Kalshi settlement showed why the exact payout terms matter.
+
+00:00:10.500 --> 00:00:14.000
+<v Trader>Here, Solana rose and the contract still paid No.
+
+00:00:14.850 --> 00:00:18.550
+<v Guide>Start with live Jupiter markets and current Yes and No buy prices.
+
+00:00:19.320 --> 00:00:23.920
+<v Guide>Switch the settlement feed across Solana, Bitcoin, Ethereum and XRP.
+
+00:00:24.600 --> 00:00:27.544
+<v Trader>Which number decides this Solana contract?
+
+00:00:28.860 --> 00:00:33.460
+<v Guide>The Binance one-minute close at noon Eastern. Yes needs a close above sixty.
+
+00:00:34.820 --> 00:00:39.320
+<v Guide>Change the chart range, see the boundary, and inspect a completed candle.
+
+00:00:40.180 --> 00:00:44.780
+<v Guide>Settlement Radar ranks live contracts by distance to the nearest payout boundary.
+
+00:00:46.470 --> 00:00:50.470
+<v Trader>Can two contracts pay different sides at the same close?
+
+00:00:51.450 --> 00:00:57.350
+<v Guide>Compare contracts that share the asset, settlement source and cutoff. Apply one close to every rule.
+
+00:00:58.060 --> 00:01:02.160
+<v Guide>At sixty exactly, this strict threshold pays No in the simulation.
+
+00:01:03.490 --> 00:01:07.990
+<v Guide>At sixty point zero one, it pays Yes. The calculation updates immediately.
+
+00:01:09.590 --> 00:01:12.790
+<v Trader>I'll save the contract and come back near settlement.
+
+00:01:14.690 --> 00:01:19.890
+<v Guide>Watchlist keeps the cutoff, latest observation and Jupiter status in this browser.
+
+00:01:20.430 --> 00:01:25.630
+<v Guide>Verified Cases goes back to the actual Binance close of seventy dollars and ninety-one cents.
+
+00:01:25.870 --> 00:01:30.770
+<v Trader>Below seventy-five pays No. Inside seventy to eighty pays Yes.
+
+00:01:31.270 --> 00:01:37.070
+<v Guide>Jupiter's reported outcomes agree with both independent calculations. Read the original rule and candle.
+
+00:01:37.400 --> 00:01:41.500
+<v Guide>When ready, continue to the same event in Jupiter and choose the exact strike.
+
+00:01:44.100 --> 00:01:49.300
+<v Trader>Try RuleLock in your browser. You can check all of this without connecting a wallet.

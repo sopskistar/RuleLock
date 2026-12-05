@@ -1,0 +1,89 @@
+{
+  "intelligenceSha256": "c4b857bb38ea8a8f34f8a91f52b365ba2b22c7a01ae9c34691d7c41290b1c76a",
+  "shots": [
+    {
+      "file": "live.png",
+      "url": "https://rulelock-six.vercel.app/",
+      "capturedAt": "2026-12-05T00:19:28.590Z",
+      "action": "Load public home with open Jupiter contracts and genuine buy quotes"
+    },
+    {
+      "file": "assets.png",
+      "url": "https://rulelock-six.vercel.app/markets?asset=BTC",
+      "capturedAt": "2026-12-05T00:19:34.847Z",
+      "action": "Select BTC and show its Binance feed and live contracts"
+    },
+    {
+      "file": "payout.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:38.494Z",
+      "action": "Show genuine SOL contract strike, payout conditions and Binance close chart"
+    },
+    {
+      "file": "chart.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:39.171Z",
+      "action": "Switch range and boundary focus, then inspect a completed candle with the keyboard"
+    },
+    {
+      "file": "radar.png",
+      "url": "https://rulelock-six.vercel.app/radar",
+      "capturedAt": "2026-12-05T00:19:40.893Z",
+      "action": "Sort genuine live SOL contracts by distance to the nearest payout boundary"
+    },
+    {
+      "file": "compare.png",
+      "url": "https://rulelock-six.vercel.app/compare",
+      "capturedAt": "2026-12-05T00:19:43.207Z",
+      "action": "Apply 60 USDT across live contracts sharing the SOL pair and cutoff"
+    },
+    {
+      "file": "scenario-no.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:45.210Z",
+      "action": "Apply an exact-strike close and read NO"
+    },
+    {
+      "file": "scenario-yes.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:45.570Z",
+      "action": "Increase by 0.01, apply again, and read YES"
+    },
+    {
+      "file": "save.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:46.006Z",
+      "action": "Save the live contract and show the browser confirmation"
+    },
+    {
+      "file": "watchlist.png",
+      "url": "https://rulelock-six.vercel.app/watchlist",
+      "capturedAt": "2026-12-05T00:19:48.925Z",
+      "action": "Reopen the saved contract with genuine monitor data"
+    },
+    {
+      "file": "cases.png",
+      "url": "https://rulelock-six.vercel.app/cases",
+      "capturedAt": "2026-12-05T00:19:50.005Z",
+      "action": "Show the original threshold and finite bracket outcomes from the same observation"
+    },
+    {
+      "file": "replay.png",
+      "url": "https://rulelock-six.vercel.app/replay#case",
+      "capturedAt": "2026-12-05T00:19:54.398Z",
+      "action": "Open the original five-minute replay and decisive Binance evidence"
+    },
+    {
+      "file": "handoff.png",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T00:19:57.118Z",
+      "action": "Show the exact-strike Jupiter continuation in this open contract"
+    },
+    {
+      "file": "venue.png",
+      "url": "https://jup.ag/prediction/POLY-1473865",
+      "capturedAt": "2026-12-05T00:20:14.134Z",
+      "action": "Open the genuine Jupiter contract event, confirm the strike and source, and stop before order entry"
+    }
+  ]
+}

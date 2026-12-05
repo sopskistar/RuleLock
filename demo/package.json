@@ -1,0 +1,15 @@
+{
+  "name": "rulelock-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio video.tsx --public-dir=assets --no-open",
+    "render": "remotion render video.tsx RuleLock RuleLock-demo.mp4 --public-dir=assets --codec=h264 --concurrency=3 --license-key=free-license"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.541",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.541"
+  }
+}

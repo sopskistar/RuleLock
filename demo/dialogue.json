@@ -1,0 +1,23 @@
+[
+  {"start":0.10,"limit":2.35,"speaker":"Trader","text":"Which price decides if I get paid?"},
+  {"start":2.39,"limit":5.10,"speaker":"Guide","text":"RuleLock shows the rule before you trade."},
+  {"start":5.30,"limit":10.35,"speaker":"Guide","text":"A disputed Kalshi settlement showed why the exact payout terms matter."},
+  {"start":10.50,"limit":14.55,"speaker":"Trader","text":"Here, Solana rose and the contract still paid No."},
+  {"start":14.85,"limit":19.13,"speaker":"Guide","text":"Start with live Jupiter markets and current Yes and No buy prices."},
+  {"start":19.32,"limit":24.40,"speaker":"Guide","text":"Switch the settlement feed across Solana, Bitcoin, Ethereum and XRP.","speech":"Switch the settlement feed across Solana, Bitcoin, Ethereum, and X R P."},
+  {"start":24.60,"limit":28.68,"speaker":"Trader","text":"Which number decides this Solana contract?"},
+  {"start":28.86,"limit":34.55,"speaker":"Guide","text":"The Binance one-minute close at noon Eastern. Yes needs a close above sixty."},
+  {"start":34.82,"limit":39.84,"speaker":"Guide","text":"Change the chart range, see the boundary, and inspect a completed candle."},
+  {"start":40.18,"limit":46.15,"speaker":"Guide","text":"Settlement Radar ranks live contracts by distance to the nearest payout boundary."},
+  {"start":46.47,"limit":51.25,"speaker":"Trader","text":"Can two contracts pay different sides at the same close?"},
+  {"start":51.45,"limit":57.63,"speaker":"Guide","text":"Compare contracts that share the asset, settlement source and cutoff. Apply one close to every rule."},
+  {"start":58.06,"limit":63.25,"speaker":"Guide","text":"At sixty exactly, this strict threshold pays No in the simulation."},
+  {"start":63.49,"limit":69.22,"speaker":"Guide","text":"At sixty point zero one, it pays Yes. The calculation updates immediately."},
+  {"start":69.59,"limit":74.45,"speaker":"Trader","text":"I'll save the contract and come back near settlement."},
+  {"start":74.69,"limit":80.12,"speaker":"Guide","text":"Watchlist keeps the cutoff, latest observation and Jupiter status in this browser."},
+  {"start":80.43,"limit":85.65,"speaker":"Guide","text":"Verified Cases goes back to the actual Binance close of seventy dollars and ninety-one cents."},
+  {"start":85.87,"limit":91.05,"speaker":"Trader","text":"Below seventy-five pays No. Inside seventy to eighty pays Yes."},
+  {"start":91.27,"limit":97.10,"speaker":"Guide","text":"Jupiter's reported outcomes agree with both independent calculations. Read the original rule and candle."},
+  {"start":97.40,"limit":102.95,"speaker":"Guide","text":"When ready, continue to the same event in Jupiter and choose the exact strike."},
+  {"start":104.10,"limit":109.30,"speaker":"Trader","text":"Try RuleLock in your browser. You can check all of this without connecting a wallet."}
+]
