@@ -135,7 +135,3 @@ The starting repository contained a README, license and ignore file. During the 
 
 The initial 111-second demo export is available in the repository. Visual review identified a footage issue, so the final approved video is pending correction.
 
-## Contributors
-
-- [Juliana Udeorji (sopskistar)](https://github.com/sopskistar) — project owner, product direction and testing.
-- [OpenAI Codex](https://openai.com/codex/) — AI-assisted implementation, documentation, verification and video production.
