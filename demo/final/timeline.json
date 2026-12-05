@@ -1,0 +1,18 @@
+[
+  {"name":"opening","start":0,"end":5,"title":"What decides the payout?"},
+  {"name":"replay","start":5,"end":12,"title":"The settlement dispute"},
+  {"name":"sol","start":12,"end":16,"title":"SOL · Live prediction markets"},
+  {"name":"btc","start":16,"end":20,"title":"BTC · Live prediction markets"},
+  {"name":"eth","start":20,"end":24,"title":"ETH · Live prediction markets"},
+  {"name":"xrp","start":24,"end":28,"title":"XRP · Live prediction markets"},
+  {"name":"chart","start":28,"end":40,"title":"Inspect the Binance settlement candle"},
+  {"name":"radar","start":40,"end":47,"title":"Settlement Radar · Find the nearest boundary"},
+  {"name":"compare","start":47,"end":58,"title":"Contract Comparison · One close, different rules"},
+  {"name":"scenario","start":58,"end":71,"title":"Scenario · Apply a close, then change it"},
+  {"name":"save","start":71,"end":76,"title":"Watchlist · Save the contract"},
+  {"name":"watchlist","start":76,"end":82,"title":"Watchlist · Reopen the live monitor"},
+  {"name":"cases","start":82,"end":95,"title":"Verified Cases · Check both payouts"},
+  {"name":"handoff","start":95,"end":100,"title":"RuleLock · Continue to the Jupiter event"},
+  {"name":"venue","start":100,"end":106,"title":"Jupiter · Inspect the strike and published rule"},
+  {"name":"closing","start":106,"end":111,"title":"Try it in your browser"}
+]

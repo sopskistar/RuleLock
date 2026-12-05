@@ -1,0 +1,134 @@
+{
+  "origin": "https://rulelock-six.vercel.app",
+  "viewport": "1440x810",
+  "recording": "Continuous Chromium compositor capture around verified actions",
+  "complete": true,
+  "shots": [
+    {
+      "name": "replay",
+      "summary": "Original $70.91 replay and real candle highlight",
+      "url": "https://rulelock-six.vercel.app/replay#case",
+      "capturedAt": "2026-12-05T11:24:48.717Z",
+      "samples": 20,
+      "duration": 2.466667,
+      "elapsed": 2.32
+    },
+    {
+      "name": "sol",
+      "summary": "Populated SOL market rows and Binance settlement chart",
+      "url": "https://rulelock-six.vercel.app/markets?asset=SOL",
+      "capturedAt": "2026-12-05T11:24:56.686Z",
+      "samples": 3,
+      "duration": 2.566667,
+      "elapsed": 2.54
+    },
+    {
+      "name": "btc",
+      "summary": "Populated BTC market rows and Binance settlement chart",
+      "url": "https://rulelock-six.vercel.app/markets?asset=BTC",
+      "capturedAt": "2026-12-05T11:25:07.858Z",
+      "samples": 3,
+      "duration": 2.566667,
+      "elapsed": 2.53
+    },
+    {
+      "name": "eth",
+      "summary": "Populated ETH market rows and Binance settlement chart",
+      "url": "https://rulelock-six.vercel.app/markets?asset=ETH",
+      "capturedAt": "2026-12-05T11:25:16.789Z",
+      "samples": 3,
+      "duration": 2.433333,
+      "elapsed": 2.41
+    },
+    {
+      "name": "xrp",
+      "summary": "Populated XRP market rows and Binance settlement chart",
+      "url": "https://rulelock-six.vercel.app/markets?asset=XRP",
+      "capturedAt": "2026-12-05T11:25:24.495Z",
+      "samples": 3,
+      "duration": 2.566667,
+      "elapsed": 2.53
+    },
+    {
+      "name": "chart",
+      "summary": "Show contract rules, change chart range and scale, inspect a candle",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T11:25:32.814Z",
+      "samples": 33,
+      "duration": 4.3,
+      "elapsed": 4.11
+    },
+    {
+      "name": "radar",
+      "summary": "Sort live Radar contracts by distance and inspect genuine boundary graphics",
+      "url": "https://rulelock-six.vercel.app/radar?asset=SOL",
+      "capturedAt": "2026-12-05T11:25:45.689Z",
+      "samples": 5,
+      "duration": 2.766667,
+      "elapsed": 2.71
+    },
+    {
+      "name": "compare",
+      "summary": "Apply one close and show the two opposite outcomes",
+      "url": "https://rulelock-six.vercel.app/compare?asset=SOL",
+      "capturedAt": "2026-12-05T11:25:58.541Z",
+      "samples": 15,
+      "duration": 4.2,
+      "elapsed": 4.17
+    },
+    {
+      "name": "scenario",
+      "summary": "Enter exact strike to get NO, raise the close by 0.01 to get YES",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T11:26:19.688Z",
+      "samples": 28,
+      "duration": 8.433333,
+      "elapsed": 8.37
+    },
+    {
+      "name": "save",
+      "summary": "Click the labeled star and confirm the saved state",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T11:26:50.432Z",
+      "samples": 16,
+      "duration": 3.033333,
+      "elapsed": 3.01
+    },
+    {
+      "name": "watchlist",
+      "summary": "Open the saved contract with its live status, cutoff and confirmed price",
+      "url": "https://rulelock-six.vercel.app/watchlist",
+      "capturedAt": "2026-12-05T11:27:04.212Z",
+      "samples": 1,
+      "duration": 2.166667,
+      "elapsed": 2.15
+    },
+    {
+      "name": "cases",
+      "summary": "Show both settlement outcomes then reveal the original bracket rule",
+      "url": "https://rulelock-six.vercel.app/cases",
+      "capturedAt": "2026-12-05T11:27:14.764Z",
+      "samples": 15,
+      "duration": 4.666667,
+      "elapsed": 4.64
+    },
+    {
+      "name": "handoff",
+      "summary": "Click the exact strike’s event link after the Binance chart and Jupiter price are available",
+      "url": "https://rulelock-six.vercel.app/markets/POLY-1473865/POLY-7425169",
+      "capturedAt": "2026-12-05T11:27:37.303Z",
+      "samples": 15,
+      "duration": 5.066667,
+      "elapsed": 5.05
+    },
+    {
+      "name": "venue",
+      "summary": "Show the populated Jupiter event, scroll to its strikes and inspect the genuine Binance rule",
+      "url": "https://jup.ag/prediction/POLY-1473865",
+      "capturedAt": "2026-12-05T11:35:47.891Z",
+      "samples": 35,
+      "duration": 4.066667,
+      "elapsed": 4.03
+    }
+  ]
+}

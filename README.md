@@ -130,10 +130,10 @@ The starting repository contained a README, license and ignore file. During the 
 
 - [Product scope](PRODUCT.md) · [Design](DESIGN.md) · [Progress](PROGRESS.md)
 - [Technical verification](TERMINAL-VERIFICATION.md)
-- [Demo source, storyboard and narration](demo/README.md)
+- [Demo source, storyboard and narration](demo/final/README.md)
 - [Main-track submission draft](SUBMISSION.md)
 
-The initial 111-second demo export is available in the repository. Visual review identified a footage issue, so the final approved video is pending correction.
+[Watch or download the corrected 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/main/demo/RuleLock-Final-Demo.mp4). The revised cut shows live browser recordings with populated settlement charts and visible actions. [Final-cut footage and playback checks](demo/final/README.md)
 
 ## Contributors
 

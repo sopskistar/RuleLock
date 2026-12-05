@@ -1,0 +1,128 @@
+[
+  {
+    "asset": "line-01.m4a",
+    "speaker": "Trader",
+    "start": 0.08,
+    "duration": 2.045
+  },
+  {
+    "asset": "line-02.m4a",
+    "speaker": "Guide",
+    "start": 2.27,
+    "duration": 2.222
+  },
+  {
+    "asset": "line-03.m4a",
+    "speaker": "Guide",
+    "start": 5.2,
+    "duration": 5.9
+  },
+  {
+    "asset": "line-04.m4a",
+    "speaker": "Guide",
+    "start": 12.24,
+    "duration": 3.2
+  },
+  {
+    "asset": "line-05.m4a",
+    "speaker": "Guide",
+    "start": 16.24,
+    "duration": 2.412
+  },
+  {
+    "asset": "line-06.m4a",
+    "speaker": "Guide",
+    "start": 20.28,
+    "duration": 2.427
+  },
+  {
+    "asset": "line-07.m4a",
+    "speaker": "Guide",
+    "start": 24.23,
+    "duration": 1.155
+  },
+  {
+    "asset": "line-08.m4a",
+    "speaker": "Trader",
+    "start": 28.16,
+    "duration": 3.1
+  },
+  {
+    "asset": "line-09.m4a",
+    "speaker": "Guide",
+    "start": 32.69,
+    "duration": 6.5
+  },
+  {
+    "asset": "line-10.m4a",
+    "speaker": "Guide",
+    "start": 40.41,
+    "duration": 4.6
+  },
+  {
+    "asset": "line-11.m4a",
+    "speaker": "Trader",
+    "start": 47.29,
+    "duration": 2.707
+  },
+  {
+    "asset": "line-12.m4a",
+    "speaker": "Guide",
+    "start": 51.82,
+    "duration": 5.5
+  },
+  {
+    "asset": "line-13.m4a",
+    "speaker": "Guide",
+    "start": 58.38,
+    "duration": 4.1
+  },
+  {
+    "asset": "line-14.m4a",
+    "speaker": "Guide",
+    "start": 64.01,
+    "duration": 4.1
+  },
+  {
+    "asset": "line-15.m4a",
+    "speaker": "Trader",
+    "start": 71.37,
+    "duration": 3.5
+  },
+  {
+    "asset": "line-16.m4a",
+    "speaker": "Guide",
+    "start": 76.3,
+    "duration": 4.5
+  },
+  {
+    "asset": "line-17.m4a",
+    "speaker": "Guide",
+    "start": 82.16,
+    "duration": 4.5
+  },
+  {
+    "asset": "line-18.m4a",
+    "speaker": "Trader",
+    "start": 87.24,
+    "duration": 7.1
+  },
+  {
+    "asset": "line-19.m4a",
+    "speaker": "Guide",
+    "start": 95.18,
+    "duration": 3.7
+  },
+  {
+    "asset": "line-20.m4a",
+    "speaker": "Guide",
+    "start": 100.15,
+    "duration": 3.2
+  },
+  {
+    "asset": "line-21.m4a",
+    "speaker": "Trader",
+    "start": 106.26,
+    "duration": 3.5
+  }
+]

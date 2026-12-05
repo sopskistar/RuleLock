@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:02.125
+<v Trader>Which price decides if I get paid?
+
+00:00:02.270 --> 00:00:04.492
+<v Guide>RuleLock shows the rule before you trade.
+
+00:00:05.200 --> 00:00:11.100
+<v Guide>A disputed Kalshi settlement showed why the exact terms matter. Here, Solana rose and still paid No.
+
+00:00:12.240 --> 00:00:15.440
+<v Guide>Start with open Solana markets and live Jupiter quotes.
+
+00:00:16.240 --> 00:00:18.652
+<v Guide>Switch to Bitcoin for its own Binance feed.
+
+00:00:20.280 --> 00:00:22.707
+<v Guide>Ethereum has its own contracts and close.
+
+00:00:24.230 --> 00:00:25.385
+<v Guide>So does XRP.
+
+00:00:28.160 --> 00:00:31.260
+<v Trader>Which candle decides this Solana contract?
+
+00:00:32.690 --> 00:00:39.190
+<v Guide>The one-minute close ending at noon Eastern. Change the range, reveal the strike, and inspect the actual candle.
+
+00:00:40.410 --> 00:00:45.010
+<v Guide>Settlement Radar ranks live contracts by distance to the nearest payout boundary.
+
+00:00:47.290 --> 00:00:49.997
+<v Trader>Can the same close pay different sides?
+
+00:00:51.820 --> 00:00:57.320
+<v Guide>Compare contracts with the same asset, source and cutoff. Apply one close and see each payout.
+
+00:00:58.380 --> 00:01:02.480
+<v Guide>Apply a close exactly at the strike. The strict threshold returns No.
+
+00:01:04.010 --> 00:01:08.110
+<v Guide>Raise the hypothetical close by one cent and apply again. It changes to Yes.
+
+00:01:11.370 --> 00:01:14.870
+<v Trader>I'll save this contract and return near its cutoff.
+
+00:01:16.300 --> 00:01:20.800
+<v Guide>The browser watchlist shows the cutoff, source observation and Jupiter status.
+
+00:01:22.160 --> 00:01:26.660
+<v Guide>Verified Cases shows the real close of seventy dollars and ninety-one cents.
+
+00:01:27.240 --> 00:01:34.340
+<v Trader>Too low for the seventy-five dollar threshold. Inside the seventy-to-eighty bracket. Both calculations match Jupiter.
+
+00:01:35.180 --> 00:01:38.880
+<v Guide>Continue from the contract workspace to the exact Jupiter event.
+
+00:01:40.150 --> 00:01:43.350
+<v Guide>Match the strike and published Binance rule right on Jupiter.
+
+00:01:46.260 --> 00:01:49.760
+<v Trader>Try every step in your browser, with no wallet needed.

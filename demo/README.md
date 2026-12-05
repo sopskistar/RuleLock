@@ -1,5 +1,7 @@
 # RuleLock demo source
 
+The earlier composition and export are archived here. The [corrected final cut and editable source](final/README.md) use active browser recordings.
+
 The 111-second cut uses the public RuleLock release and the genuine Dec 5 SOL threshold in Jupiter. The [storyboard](STORYBOARD.md), [narration script](NARRATION.md), [caption sidecar](RuleLock.en.vtt), and [capture manifest](assets/capture.json) identify what is shown and when.
 
 Open the editable `RuleLock` composition in Remotion Studio from this directory. Use Node.js 24 and install the versions pinned in the lockfile.

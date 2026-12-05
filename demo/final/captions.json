@@ -1,0 +1,170 @@
+[
+  {
+    "text": "Which price decides if I get paid?",
+    "startMs": 80,
+    "endMs": 2125,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "RuleLock shows the rule before you trade.",
+    "startMs": 2270,
+    "endMs": 4492,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "A disputed Kalshi settlement showed why the exact terms matter. Here, Solana rose and still paid No.",
+    "startMs": 5200,
+    "endMs": 11100,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Start with open Solana markets and live Jupiter quotes.",
+    "startMs": 12240,
+    "endMs": 15440,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Switch to Bitcoin for its own Binance feed.",
+    "startMs": 16240,
+    "endMs": 18652,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Ethereum has its own contracts and close.",
+    "startMs": 20280,
+    "endMs": 22707,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "So does XRP.",
+    "startMs": 24230,
+    "endMs": 25385,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Which candle decides this Solana contract?",
+    "startMs": 28160,
+    "endMs": 31260,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "The one-minute close ending at noon Eastern. Change the range, reveal the strike, and inspect the actual candle.",
+    "startMs": 32690,
+    "endMs": 39190,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Settlement Radar ranks live contracts by distance to the nearest payout boundary.",
+    "startMs": 40410,
+    "endMs": 45010,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Can the same close pay different sides?",
+    "startMs": 47290,
+    "endMs": 49997,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Compare contracts with the same asset, source and cutoff. Apply one close and see each payout.",
+    "startMs": 51820,
+    "endMs": 57320,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Apply a close exactly at the strike. The strict threshold returns No.",
+    "startMs": 58380,
+    "endMs": 62480,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Raise the hypothetical close by one cent and apply again. It changes to Yes.",
+    "startMs": 64010,
+    "endMs": 68110,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "I'll save this contract and return near its cutoff.",
+    "startMs": 71370,
+    "endMs": 74870,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "The browser watchlist shows the cutoff, source observation and Jupiter status.",
+    "startMs": 76300,
+    "endMs": 80800,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Verified Cases shows the real close of seventy dollars and ninety-one cents.",
+    "startMs": 82160,
+    "endMs": 86660,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Too low for the seventy-five dollar threshold. Inside the seventy-to-eighty bracket. Both calculations match Jupiter.",
+    "startMs": 87240,
+    "endMs": 94340,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  },
+  {
+    "text": "Continue from the contract workspace to the exact Jupiter event.",
+    "startMs": 95180,
+    "endMs": 98880,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Match the strike and published Binance rule right on Jupiter.",
+    "startMs": 100150,
+    "endMs": 103350,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Guide"
+  },
+  {
+    "text": "Try every step in your browser, with no wallet needed.",
+    "startMs": 106260,
+    "endMs": 109760,
+    "timestampMs": null,
+    "confidence": null,
+    "speaker": "Trader"
+  }
+]

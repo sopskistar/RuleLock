@@ -1,0 +1,23 @@
+[
+  {"start":0.08,"limit":2.20,"speaker":"Trader","text":"Which price decides if I get paid?"},
+  {"start":2.27,"limit":4.98,"speaker":"Guide","text":"RuleLock shows the rule before you trade."},
+  {"start":5.20,"limit":11.55,"speaker":"Guide","text":"A disputed Kalshi settlement showed why the exact terms matter. Here, Solana rose and still paid No."},
+  {"start":12.24,"limit":15.85,"speaker":"Guide","text":"Start with open Solana markets and live Jupiter quotes."},
+  {"start":16.24,"limit":19.73,"speaker":"Guide","text":"Switch to Bitcoin for its own Binance feed."},
+  {"start":20.28,"limit":23.75,"speaker":"Guide","text":"Ethereum has its own contracts and close."},
+  {"start":24.23,"limit":27.68,"speaker":"Guide","text":"So does XRP.","speech":"So does X R P."},
+  {"start":28.16,"limit":32.42,"speaker":"Trader","text":"Which candle decides this Solana contract?"},
+  {"start":32.69,"limit":39.56,"speaker":"Guide","text":"The one-minute close ending at noon Eastern. Change the range, reveal the strike, and inspect the actual candle."},
+  {"start":40.41,"limit":46.67,"speaker":"Guide","text":"Settlement Radar ranks live contracts by distance to the nearest payout boundary."},
+  {"start":47.29,"limit":51.58,"speaker":"Trader","text":"Can the same close pay different sides?"},
+  {"start":51.82,"limit":57.72,"speaker":"Guide","text":"Compare contracts with the same asset, source and cutoff. Apply one close and see each payout."},
+  {"start":58.38,"limit":63.03,"speaker":"Guide","text":"Apply a close exactly at the strike. The strict threshold returns No."},
+  {"start":64.01,"limit":70.39,"speaker":"Guide","text":"Raise the hypothetical close by one cent and apply again. It changes to Yes."},
+  {"start":71.37,"limit":75.72,"speaker":"Trader","text":"I'll save this contract and return near its cutoff."},
+  {"start":76.30,"limit":81.76,"speaker":"Guide","text":"The browser watchlist shows the cutoff, source observation and Jupiter status."},
+  {"start":82.16,"limit":87.02,"speaker":"Guide","text":"Verified Cases shows the real close of seventy dollars and ninety-one cents."},
+  {"start":87.24,"limit":94.37,"speaker":"Trader","text":"Too low for the seventy-five dollar threshold. Inside the seventy-to-eighty bracket. Both calculations match Jupiter."},
+  {"start":95.18,"limit":99.83,"speaker":"Guide","text":"Continue from the contract workspace to the exact Jupiter event."},
+  {"start":100.15,"limit":105.69,"speaker":"Guide","text":"Match the strike and published Binance rule right on Jupiter."},
+  {"start":106.26,"limit":110.69,"speaker":"Trader","text":"Try every step in your browser, with no wallet needed."}
+]
