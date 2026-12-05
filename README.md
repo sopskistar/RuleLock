@@ -133,5 +133,5 @@ The starting repository contained a README, license and ignore file. During the 
 - [Demo source, storyboard and narration](demo/final/README.md)
 - [Main-track submission draft](SUBMISSION.md)
 
-[Watch or download the corrected 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/main/demo/RuleLock-Final-Demo.mp4). The revised cut shows live browser recordings with populated settlement charts and visible actions. [Final-cut footage and playback checks](demo/final/README.md)
+[Watch or download the corrected 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/refs/heads/main/demo/RuleLock-Final-Demo.mp4). The revised cut shows live browser recordings with populated settlement charts and visible actions. [Final-cut footage and playback checks](demo/final/README.md)
 

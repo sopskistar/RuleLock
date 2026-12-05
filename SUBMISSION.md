@@ -29,7 +29,7 @@ The starting repository contained a README, license, and ignore file. The hackat
 - [Live app](https://rulelock-six.vercel.app/)
 - [Browser testing guide](https://rulelock-six.vercel.app/#testing-guide)
 - [Public GitHub repository](https://github.com/sopskistar/RuleLock)
-- [Corrected demo MP4, 1:51](https://raw.githubusercontent.com/sopskistar/RuleLock/main/demo/RuleLock-Final-Demo.mp4)
+- [Corrected demo MP4, 1:51](https://raw.githubusercontent.com/sopskistar/RuleLock/refs/heads/main/demo/RuleLock-Final-Demo.mp4)
 - [Verification record and screenshots](https://github.com/sopskistar/RuleLock/blob/main/TERMINAL-VERIFICATION.md#production-acceptance)
 
 The production sample returned 511 eligible open contracts across the first 60 Jupiter events per asset. RuleLock matched all 60 eligible Dec 4 BTC, ETH, and XRP results checked against the exact source candles, alongside the two original SOL cases. Chromium checks covered desktop, tablet, and a touch phone viewport. The walkthrough is browser-only and requires no account, wallet, funds, or local setup.
