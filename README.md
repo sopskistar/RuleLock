@@ -135,7 +135,3 @@ The starting repository contained a README, license and ignore file. During the 
 
 [Watch or download the corrected 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/main/demo/RuleLock-Final-Demo.mp4). The revised cut shows live browser recordings with populated settlement charts and visible actions. [Final-cut footage and playback checks](demo/final/README.md)
 
-## Contributors
-
-- [Juliana Udeorji (sopskistar)](https://github.com/sopskistar) — project owner, product direction and testing.
-- [OpenAI Codex](https://openai.com/codex/) — AI-assisted implementation, documentation, verification and video production.
