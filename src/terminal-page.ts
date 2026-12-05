@@ -70,7 +70,7 @@ ${view === 'radar' ? `<section id="intel" data-view="radar">
   <div id="intel-observation" class="intel-observation"></div>
   <p class="intel-explain">The current source price gives context. The contract’s decisive Binance minute determines settlement. Crossings compare consecutive completed minute closes.</p>
   <form class="intel-toolbar" id="radar-controls">
-    <label>Asset<select id="settlement-asset">${assetOptions()}</select></label>
+    <label>Asset<select id="settlement-asset" disabled>${assetOptions()}</select></label>
     <label>Sort by<select name="sort"><option value="cutoff">Soonest cutoff</option><option value="distance">Nearest boundary</option><option value="crossing">Latest observed crossing</option></select></label>
     <label>Show<select name="mode"><option value="all">All supported contracts</option><option value="soon">Cutoff within 24 hours</option><option value="near">Within 1% of boundary</option><option value="inside">Inside bracket</option><option value="outside">Outside bracket</option><option value="crossing">Observed crossing</option><option value="fresh">Fresh source only</option><option value="unavailable">Stale or unavailable source</option></select></label>
     <button class="button" id="radar-refresh" type="button">Refresh</button>
@@ -82,7 +82,7 @@ ${view === 'radar' ? `<section id="intel" data-view="radar">
 ${view === 'compare' ? `<section id="intel" data-view="compare">
 <div class="intel-heading"><div><h1>Contract Comparison</h1><p>Apply the same hypothetical close to contracts with a shared asset, source and settlement window.</p></div><a class="button" href="/cases">Compare recorded outcomes</a></div>
 <div id="intel-observation" class="intel-observation"></div>
-<div class="comparison-controls"><div class="intel-toolbar"><label>Asset<select id="settlement-asset">${assetOptions()}</select></label><label>Decisive cutoff<select id="compare-cutoff"></select></label><button id="compare-refresh" class="button" type="button">Refresh</button></div>
+<div class="comparison-controls"><div class="intel-toolbar"><label>Asset<select id="settlement-asset" disabled>${assetOptions()}</select></label><label>Decisive cutoff<select id="compare-cutoff"></select></label><button id="compare-refresh" class="button" type="button">Refresh</button></div>
 <details class="compare-selection"><summary id="compare-selection-count">Choose contracts</summary><fieldset id="compare-contracts"><legend>Choose two to eight contracts</legend></fieldset></details>
 <form id="compare-scenario" class="intel-toolbar"><label>Hypothetical close (USDT)<input id="compare-price" aria-describedby="compare-feedback" inputmode="decimal" maxlength="21" autocomplete="off"></label><button class="button primary">Apply scenario</button></form>
 <p id="compare-feedback" class="scenario-result" role="status">Enter a close for the decisive minute.</p></div>
@@ -93,7 +93,7 @@ ${view === 'compare' ? `<section id="intel" data-view="compare">
 <div class="intel-toolbar"><button class="button" id="watch-refresh" type="button">Refresh monitor</button><span id="watch-status" role="status"></span></div><div id="watch-items"></div></section>
 <section id="explorer" hidden>
 <div class="terminal-lead"><h1>Prediction markets</h1><p>Know which observation decides your payout before you trade.</p><div class="link-row discovery-actions"><a href="/radar">Settlement Radar</a><a href="/compare">Contract Comparison</a><a href="/#testing-guide">Testing guide</a></div></div>
-<div class="intel-toolbar asset-toolbar"><label>Settlement asset<select id="settlement-asset">${assetOptions()}</select></label></div>
+<div class="intel-toolbar asset-toolbar"><label>Settlement asset<select id="settlement-asset" disabled>${assetOptions()}</select></label></div>
 <div class="market-desk"><div class="source-board"><h2 id="desk-source-title">Settlement feed</h2><div id="desk-feed" role="status">Checking Binance observations…</div><div id="desk-mini-chart"></div></div>
 <aside class="market-insight" aria-label="Settlement intelligence">
 

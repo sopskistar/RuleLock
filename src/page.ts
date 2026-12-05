@@ -60,7 +60,7 @@ ${replay ? '' : `<section class="hero shell" aria-labelledby="headline">
 <main id="content" class="shell">
 ${replay ? '' : `<section id="live-markets" class="home-live" aria-labelledby="home-live-title">
 <div class="live-heading"><div><h2 id="home-live-title">Live prediction markets</h2><p>Open a contract to see its decisive Binance minute and payout rule.</p></div><a class="button" href="/markets">All supported markets</a></div>
-<label class="home-asset">Settlement asset<select id="settlement-asset">${assetOptions()}</select></label>
+<label class="home-asset">Settlement asset<select id="settlement-asset" disabled>${assetOptions()}</select></label>
 <p id="home-live-status" role="status">Checking Jupiter and Binance…</p><div id="home-live-rows"></div>
 </section>
 <section id="testing-guide" class="tester-guide" aria-labelledby="test-title"><h2 id="test-title">Test RuleLock in your browser</h2>

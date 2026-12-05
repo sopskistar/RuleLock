@@ -8,13 +8,18 @@ const browser=await chromium.launch({executablePath:process.env.RULELOCK_CHROMIU
 const historical='/markets/POLY-1448504/POLY-7288640';
 try {
   for(const [device,width,height,asset] of [['desktop',1440,960,'BTC'],['tablet',820,1024,'ETH'],['mobile',390,844,'XRP']]){
+    if(process.argv[4]&&process.argv[4]!==device)continue;
     const options={viewport:{width,height},hasTouch:device==='mobile',reducedMotion:device==='mobile'?'reduce':'no-preference'};
     let context=await browser.newContext(options);
     const newPage=async()=>{
       const page=await context.newPage();
-      if(origin.startsWith('https'))await page.route(origin+'/**',async route=>{
-        try{await route.fulfill({response:await route.fetch({maxRetries:2,timeout:20_000})});}
-        catch{await route.abort();}
+      if(origin.startsWith('https')&&process.env.RULELOCK_PROXY_BROWSER==='1')await page.route(origin+'/**',async route=>{
+        try{
+          const response=await fetch(route.request().url(),{signal:AbortSignal.timeout(18_000)});
+          const headers=Object.fromEntries(response.headers);
+          for(const key of ['content-encoding','content-length','transfer-encoding'])delete headers[key];
+          await route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
+        }catch{await route.abort();}
       });
       return page;
     };
@@ -41,8 +46,10 @@ try {
     await page.getByRole('heading',{name:'No saved markets yet'}).waitFor();
     await capture('empty-watchlist');
     await click(page.getByRole('link',{name:'Browse live markets'}));
+    await page.locator('#desk-feed .desk-price').waitFor({timeout:30000});
+    const assetNavigation=page.waitForURL('**/markets?asset='+asset,{waitUntil:'domcontentloaded'});
     await page.getByLabel('Settlement asset').selectOption(asset);
-    await page.waitForURL('**/markets?asset='+asset);
+    await assetNavigation;
     await page.locator('#desk-feed .desk-price').waitFor({timeout:30000});
     assert.equal(await page.locator('#desk-source-title').innerText(),asset+' settlement feed');
     const row=page.locator('#market-rows tr').first();

@@ -23,6 +23,7 @@ if(assetPicker){
     if(url.pathname==='/')url.hash='live-markets';
     location.assign(url);
   });
+  assetPicker.disabled=false;
 }
 const node = (tag, text, className) => {
   const element = document.createElement(tag);

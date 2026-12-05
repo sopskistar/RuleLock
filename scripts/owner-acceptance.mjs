@@ -12,9 +12,13 @@ try {
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    if(origin.startsWith('https'))await page.route(origin+'/**',async route=>{
-      try{await route.fulfill({response:await route.fetch({maxRetries:2,timeout:20_000})});}
-      catch{await route.abort();}
+    if(origin.startsWith('https')&&process.env.RULELOCK_PROXY_BROWSER==='1')await page.route(origin+'/**',async route=>{
+      try{
+        const response=await fetch(route.request().url(),{signal:AbortSignal.timeout(18_000)});
+        const headers=Object.fromEntries(response.headers);
+        for(const key of ['content-encoding','content-length','transfer-encoding'])delete headers[key];
+        await route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
+      }catch{await route.abort();}
     });
     const go=path=>page.goto(origin+path,{waitUntil:'domcontentloaded'});
     const capture=async name=>{
