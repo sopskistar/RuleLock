@@ -93,7 +93,7 @@ RuleLock currently operates as a read-only prediction market intelligence platfo
 - Live quote and forecast availability depends on upstream APIs. Catalog counts are samples, and stale or missing observations are identified.
 - Watchlists are stored in the browser. Monitoring runs while the relevant page is visible. Account sync and background notifications are unavailable.
 - Jupiter continuation opens the event and requires selecting the matching contract. RuleLock does not create, sign or broadcast orders. A fresh mobile venue retest encountered intermittent navigation failure; the public workspace and handoff API remained reachable.
-- Automated and developer browser validation are recorded. Independent participant feedback and adoption metrics are pending.
+- Automated and developer browser validation are recorded. Two independent feedback responses have been received; additional feedback and adoption metrics are pending.
 
 ## Future development
 
@@ -130,7 +130,7 @@ Start the app before browser checks. The latest reported acceptance passed all *
 
 Follow the [public testing guide](https://rulelock-six.vercel.app/#testing-guide). Send feedback to the project maintainer or open a [GitHub issue](https://github.com/sopskistar/RuleLock/issues/new) with your device/browser, task, expected result, actual result and optional screenshot. Avoid sharing wallet secrets or personal information.
 
-The [testing checklist](USER-TESTING.md) defines pass signals. Participant results will be summarized with consent and anonymized where appropriate, including failures, fixes and remaining limitations. No tester count or adoption claim is made yet.
+The [testing checklist](USER-TESTING.md) defines pass signals. Participant results will be summarized with consent and anonymized where appropriate, including failures, fixes and remaining limitations. Two participant feedback responses have been received. Detailed findings are pending review and documentation; additional responses are awaited. No adoption or satisfaction claim is made.
 
 ## Hackathon deliverables
 
