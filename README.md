@@ -130,7 +130,23 @@ Start the app before browser checks. The latest reported acceptance passed all *
 
 Follow the [public testing guide](https://rulelock-six.vercel.app/#testing-guide). Send feedback to the project maintainer or open a [GitHub issue](https://github.com/sopskistar/RuleLock/issues/new) with your device/browser, task, expected result, actual result and optional screenshot. Avoid sharing wallet secrets or personal information.
 
-The [testing checklist](USER-TESTING.md) defines pass signals. Participant results will be summarized with consent and anonymized where appropriate, including failures, fixes and remaining limitations. Two participant feedback responses have been received. Detailed findings are pending review and documentation; additional responses are awaited. No adoption or satisfaction claim is made.
+The [testing checklist](USER-TESTING.md) defines pass signals.
+
+### Early participant feedback — December 8, 2026
+
+Two independent feedback responses have been received. The following summarizes their reported experiences anonymously; further responses are pending.
+
+| Area | Participant 1 | Participant 2 |
+|---|---|---|
+| Product understanding | Understood the value of explaining prediction market payout conditions and outcomes. | Understood the product after a brief review. |
+| Usability | Reported smooth navigation without lag and no confusing UI. | Reported successful feature use and mobile compatibility, with little confusion. |
+| Most useful capability | Monitoring proximity to payout boundaries and understanding why outcomes occur. | Settlement Radar. |
+| Willingness to use | Would use it provided appropriate security checks and verification are in place. | Expressed strong willingness to use it. |
+| Suggested improvements | More granular chart zoom and inspection of intrahour price movements. | No further improvements suggested at this stage. |
+
+**Follow-up priorities:** Evaluate finer chart zoom and short-window price inspection; make the live, read-only status and scope of security verification clearer. The application is publicly deployed, but does not execute trades. The first participant's comment about it not yet being live highlights a possible distinction to clarify between live market intelligence and live trading.
+
+These are qualitative, self-reported observations from two participants, not independently measured performance, security certification, or evidence of adoption. No new feature or fix is claimed on the basis of this feedback. Additional responses will be documented as received.
 
 ## Hackathon deliverables
 
