@@ -85,6 +85,8 @@ For supported contracts the named Binance pair's completed one-minute candle end
 
 ## Current limitations
 
+RuleLock currently operates as a read-only prediction market intelligence platform. Users can discover live markets, evaluate settlement conditions and compare contracts, but trade execution takes place on Jupiter.
+
 - Independent evaluation covers the verified Binance noon rules for SOL, BTC, ETH and XRP. Chainlink TWAP, window-wide highs/lows, open-ended brackets and unverified rules remain discovery-only.
 - Jupiter returned no usable settlement-account address or transaction signature for the recorded cases. The independently reproduced payout calculation and Jupiter-reported result are distinct evidence. RuleLock does not independently verify the on-chain settlement transaction.
 - The World catalog and schema were inaccessible during research, so World integration was excluded.
@@ -92,6 +94,12 @@ For supported contracts the named Binance pair's completed one-minute candle end
 - Watchlists are stored in the browser. Monitoring runs while the relevant page is visible. Account sync and background notifications are unavailable.
 - Jupiter continuation opens the event and requires selecting the matching contract. RuleLock does not create, sign or broadcast orders. A fresh mobile venue retest encountered intermittent navigation failure; the public workspace and handoff API remained reachable.
 - Automated and developer browser validation are recorded. Independent participant feedback and adoption metrics are pending.
+
+## Future development
+
+Future development may include direct trading integrations, authenticated position management and more advanced monitoring, subject to funding, security reviews and protocol capabilities.
+
+These are potential future capabilities, not features of the current release.
 
 ## Run locally
 
