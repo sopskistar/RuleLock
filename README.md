@@ -1,12 +1,18 @@
-<p align="center"><img src="public/brand/share.png" alt="RuleLock — one price, different payouts" width="760"></p>
-
 # RuleLock
 
 **Know what makes a prediction pay before you trade.**
 
-Live settlement intelligence for Solana prediction markets, built for the [Solana Perps and Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets).
+A read-only settlement intelligence terminal for Solana prediction markets, built with Jupiter Prediction Markets and the Binance observations specified by supported contracts. Compare exact payout conditions, inspect decisive prices and understand why the same market observation can produce different outcomes.
 
-[Live application](https://rulelock-six.vercel.app/) · [Try it in your browser](https://rulelock-six.vercel.app/#testing-guide) · [Verified cases](https://rulelock-six.vercel.app/cases) · [Technical evidence](TERMINAL-VERIFICATION.md)
+**[Solana Perps and Prediction Markets Hackathon](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)**
+
+[![Live application](https://img.shields.io/badge/Live_app-RuleLock-245743?style=flat-square)](https://rulelock-six.vercel.app/) [![Jupiter](https://img.shields.io/badge/Integration-Jupiter-86A530?style=flat-square)](https://developers.jup.ag/docs/prediction) [![Demo](https://img.shields.io/badge/Demo-1%3A51-red?style=flat-square)](https://youtu.be/gYufrUK3hMM)
+
+[**Launch RuleLock**](https://rulelock-six.vercel.app/) · [**Watch the official demo (1:51)**](https://youtu.be/gYufrUK3hMM?si=_8sWe8chZ7X3JRDZ) · [**Verified cases**](https://rulelock-six.vercel.app/cases) · [**Technical evidence**](TERMINAL-VERIFICATION.md)
+
+[![RuleLock's live prediction market terminal](qa/continuation/desktop-markets.png)](https://rulelock-six.vercel.app/markets)
+
+> **Read-only release:** RuleLock evaluates supported published settlement rules. It does not place trades, guarantee payouts, or independently verify on-chain settlement transactions. Official outcomes are attributed to Jupiter.
 
 ## The problem
 
@@ -23,7 +29,26 @@ On November 30, SOL rose from $70.84 to $70.91 in the final five minutes before 
 
 Inspect the [threshold evidence](evidence/sol-noon.json), [bracket evidence](evidence/sol-noon-bracket.json) and [original event](https://polymarket.com/event/solana-above-on-november-30-2026).
 
-## Try RuleLock in five minutes
+## What makes RuleLock different
+
+- **Contract rules, not just price predictions.** A strict threshold and a finite bracket can pay differently on the same closing price.
+- **Exact evaluation, not guesswork.** A shared exact-decimal engine checks the published rule, asset, source and cutoff before evaluating a supported contract.
+- **Evidence, not just an outcome label.** The decisive Binance observation and Jupiter-reported result are presented separately.
+- **Compare before committing.** Test up to eight compatible contracts against a common hypothetical close.
+- **A reason to return.** Settlement Radar and the local watchlist surface boundary proximity, observed crossings and upcoming cutoffs.
+
+## Explore the product in 60 seconds
+
+| Experience | What to try |
+| --- | --- |
+| [Discover markets](https://rulelock-six.vercel.app/markets) | Inspect live Jupiter quotes and published payout rules. |
+| [Compare contracts](https://rulelock-six.vercel.app/compare) | Apply one hypothetical price to compatible contracts. |
+| [Settlement Radar](https://rulelock-six.vercel.app/radar) | Inspect boundary proximity and cutoff. |
+| [Verified cases](https://rulelock-six.vercel.app/cases) | Reproduce the two SOL outcomes and inspect BTC, ETH and XRP evidence. |
+| [Watchlist](https://rulelock-six.vercel.app/watchlist) | Save a contract and revisit it. |
+| [Official demo](https://youtu.be/gYufrUK3hMM?si=_8sWe8chZ7X3JRDZ) | Watch the real application walkthrough. |
+
+## From market discovery to settlement understanding
 
 No registration, wallet, payment or installation is required.
 
@@ -33,8 +58,6 @@ No registration, wallet, payment or installation is required.
 4. [Monitor](https://rulelock-six.vercel.app/radar) — Sort by distance to a boundary or cutoff. Save a market with its labeled star and reopen the [watchlist](https://rulelock-six.vercel.app/watchlist). Refresh to check persistence.
 5. [Verify](https://rulelock-six.vercel.app/cases) — Inspect the two SOL results above and additional BTC, ETH and XRP evidence.
 6. **Continue** — Follow the market-specific Jupiter event link, select the matching strike or bracket, and inspect the original rule. Stop before placing an order when testing.
-
-![RuleLock markets](qa/continuation/desktop-markets.png)
 
 ## What's working today
 
@@ -51,9 +74,20 @@ No registration, wallet, payment or installation is required.
 
 [Comparison screenshot](qa/continuation/tablet-comparison.png) · [Mobile scenario](qa/continuation/mobile-scenario.png) · [Watchlist screenshot](qa/continuation/desktop-watchlist.png)
 
-## Why Solana
+## Jupiter and settlement-source data are core to RuleLock
 
 RuleLock uses Jupiter Prediction Markets as its Solana trading venue. Jupiter exposes real contract identifiers, market rules, quotes, order books, forecast history and reported outcomes. RuleLock combines these with the price feed explicitly named in the contract, so a trader can inspect the decisive data before continuing to Jupiter.
+
+| Integration | Product purpose |
+| --- | --- |
+| Jupiter Prediction Markets | Discover actual Solana markets, retrieve published rules, quotes, order books, forecasts and reported outcomes. |
+| Binance completed one-minute candles | Supply the decisive observation for the verified rule types; separate actual observations from forecast data. |
+| Exact-decimal evaluator | Apply the supported rule to a verified observation or explicitly hypothetical input. |
+| Jupiter event handoff | Continue to the venue for trading, with manual contract selection. |
+
+Without the actual market terms and the named settlement source, RuleLock cannot establish an independent payout calculation.
+
+## System architecture
 
 ```mermaid
 flowchart TD
@@ -68,7 +102,17 @@ flowchart TD
 
 [Official Jupiter integration documentation](https://developers.jup.ag/docs/prediction)
 
-## Check the evidence
+| Component | Technology |
+| --- | --- |
+| Application and evaluator | TypeScript, Node.js 24 |
+| Market intelligence | Jupiter Prediction Markets API |
+| Settlement observations | Binance public market data |
+| Browser testing | Playwright / Chromium |
+| Hosting | Vercel |
+
+## Proof, not promises
+
+### Independently reproduced settlement outcomes
 
 The Dec 5 production snapshot sampled the first 60 Jupiter events per asset and returned **511 eligible open contracts**. Counts change as markets open and settle.
 
@@ -83,7 +127,21 @@ All 60 checked BTC, ETH and XRP settlements matched Jupiter's reported outcomes.
 
 For supported contracts the named Binance pair's completed one-minute candle ending at noon New York time decides the outcome. Equality pays NO on strict thresholds. Finite brackets include the lower endpoint and exclude the upper endpoint. The evaluator checks the actual published rule, pair, date and cutoff before enabling independent evaluation.
 
-## Current limitations
+### Release verification
+
+| Verification | Recorded result |
+| --- | --- |
+| Automated tests | 15 passed |
+| Type checking and production build | Passed |
+| Production browser workflows | Desktop, tablet and touch/mobile journeys exercised |
+| Runtime identity | Production assets matched commit `e5d7e40` |
+| Settlement edge cases | Strict equality, inclusive lower/exclusive upper bracket boundaries and out-of-window observations |
+| Watchlist | Save, reload, persistence and removal checked |
+| Market handoff | Matching Jupiter strike and rule checked; no order placed |
+
+[Full technical verification and reproduction evidence](TERMINAL-VERIFICATION.md) · [Mobile chart](qa/continuation/mobile-workspace.png) · [Verified cases screenshot](qa/continuation/desktop-verified-cases.png)
+
+## Current limitations and release boundaries
 
 RuleLock currently operates as a read-only prediction market intelligence platform. Users can discover live markets, evaluate settlement conditions and compare contracts, but trade execution takes place on Jupiter.
 
@@ -95,11 +153,11 @@ RuleLock currently operates as a read-only prediction market intelligence platfo
 - Jupiter continuation opens the event and requires selecting the matching contract. RuleLock does not create, sign or broadcast orders. A fresh mobile venue retest encountered intermittent navigation failure; the public workspace and handoff API remained reachable.
 - Automated and developer browser validation are recorded. Two independent feedback responses have been received; additional feedback and adoption metrics are pending.
 
-## Future development
+## What's next (future development)
 
 Future development may include direct trading integrations, authenticated position management and more advanced monitoring, subject to funding, security reviews and protocol capabilities.
 
-These are potential future capabilities, not features of the current release.
+These are potential future capabilities, not features of the current release. Near-term usability priorities include evaluating more granular chart zoom and intrahour inspection, and clarifying the distinction between live intelligence and trade execution.
 
 ## Run locally
 
@@ -113,6 +171,8 @@ npm run dev
 ```
 
 Open http://localhost:3000. Optional server-side `JUPITER_API_KEY` configuration is described in [.env.example](.env.example). Set `RULELOCK_OFFLINE=1` to use the recorded offline case. Keep credentials out of Git.
+
+## Reproduce the tests
 
 ```sh
 npm run typecheck
@@ -159,3 +219,9 @@ The starting repository contained a README, license and ignore file. During the 
 
 [Watch or download the corrected 1:51 demo](https://raw.githubusercontent.com/sopskistar/RuleLock/refs/heads/main/demo/RuleLock-Final-Demo.mp4). The revised cut shows live browser recordings with populated settlement charts and visible actions. [Final-cut footage and playback checks](demo/final/README.md)
 
+
+---
+
+Built for the **Solana Perps and Prediction Markets Hackathon**.
+
+[Live application](https://rulelock-six.vercel.app/) · [Official YouTube demo](https://youtu.be/gYufrUK3hMM?si=_8sWe8chZ7X3JRDZ) · [Verified cases](https://rulelock-six.vercel.app/cases)
